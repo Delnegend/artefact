@@ -1,4 +1,4 @@
-$schema: "https://raw.githubusercontent.com/Delnegend/common-facade/main/README.schema.json"
+$schema: "https://raw.githubusercontent.com/Delnegend/stencil/main/README.schema.json"
 
 name: Artefact
 repo: Delnegend/artefact
