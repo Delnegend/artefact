@@ -11,7 +11,7 @@
 # @vue/language-core); picomatch is not used in shipped runtime code or WASM.
 # Upstream fix PR https://github.com/micromatch/picomatch/pull/194 has no
 # released version beyond 4.0.7 yet. Re-check and remove once >4.0.7 is
-# published and past the 14-day quarantine.
+# published and past the 7-day quarantine.
 id = "GHSA-fc5q-39xc-vjpf"
 ignoreUntil = 2026-12-02
 reason = "Build/dev globbing only; no release beyond 4.0.7 upstream yet. Review: 2026-12-02."

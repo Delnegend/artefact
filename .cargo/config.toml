@@ -1,7 +1,7 @@
 [registry]
-# Supply chain security: quarantine any crate version for 14 days.
+# Supply chain security: quarantine any crate version for 7 days.
 # Stable since Cargo 1.100. Requires a registry that publishes `pubtime`.
-global-min-publish-age = "14 days"
+global-min-publish-age = "7 days"
 
 [resolver]
 # "deny" (the default) skips too-new versions unless already in Cargo.lock.

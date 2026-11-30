@@ -1,5 +1,5 @@
 [install]
-minimumReleaseAge = 1209600 # 2 weeks in seconds
+minimumReleaseAge = 604800 # 7 days in seconds
 # @trickfilm400/* + ejs: exempt so the package.json override can take the fork
 # at 4.0.0 now; it drops the ejs@3 -> jake chain carrying 14 OSV findings.
 # ejs 7.0.1 (2026-10-04) has no jake dependency, which is the whole point.
