@@ -9,14 +9,21 @@ use crate::utils::{aligned::AlignedF32, auxiliary::Aux, macros::mul_add};
 /// Total Generalized Variation (TGV) gradients, a normalized descent step, and
 /// the projection onto the quantized DCT box.
 pub struct StepParams {
+    /// Width of the full-resolution padded image.
     pub max_rounded_px_w: u32,
+    /// Height of the full-resolution padded image.
     pub max_rounded_px_h: u32,
+    /// Number of padded full-resolution pixels.
     pub max_rounded_px_count: usize,
+    /// Number of active image channels.
     pub nchannel: usize,
+    /// Length of the normalized descent step.
     pub step_size: f32,
+    /// Second-order regularization weight.
     pub weight: f32,
 }
 
+/// Apply a scalar projected subgradient step to all channels.
 pub fn solver_step(
     params: &StepParams,
     coefs: &[ScalarCoef],

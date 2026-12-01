@@ -15,10 +15,14 @@
 
 use crate::jpeg::{Jpeg, JpegSource};
 
+/// Regularization weight used by the comparisons.
 const WEIGHT: f32 = 0.3;
+/// Per-channel fidelity weights used by the comparisons.
 const PWEIGHT: [f32; 3] = [0.001; 3];
+/// Number of solver iterations in the comparisons.
 const ITERATIONS: usize = 1;
 
+/// Construct the path to a sample JPEG fixture.
 fn fixture_path(suffix: &str) -> String {
     format!(
         "{}/../../assets/sample.{suffix}.input.jpg",
@@ -26,6 +30,7 @@ fn fixture_path(suffix: &str) -> String {
     )
 }
 
+/// Decode a sample and return its padded geometry, if available.
 fn decode(suffix: &str) -> Option<(Jpeg, usize, u32, u32, usize)> {
     let path = fixture_path(suffix);
     if !std::path::Path::new(&path).exists() {
@@ -47,6 +52,7 @@ fn decode(suffix: &str) -> Option<(Jpeg, usize, u32, u32, usize)> {
     ))
 }
 
+/// Return the largest absolute difference across component rasters.
 fn max_diff(
     a: &[crate::utils::aligned::AlignedF32],
     b: &[crate::utils::aligned::AlignedF32],

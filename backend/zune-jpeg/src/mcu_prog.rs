@@ -217,6 +217,7 @@ impl<T: ZByteReaderTrait> JpegDecoder<T> {
         Ok(())
     }
 
+    /// Decode the current progressive scan into the component coefficient buffers.
     #[allow(clippy::too_many_lines, clippy::cast_sign_loss)]
     fn parse_entropy_coded_data(
         &mut self,
@@ -514,6 +515,7 @@ impl<T: ZByteReaderTrait> JpegDecoder<T> {
         Ok(())
     }
 
+    /// Normalize sampling parameters for a grayscale image.
     pub(crate) fn reset_params(&mut self) {
         /*
         Apparently, grayscale images which can be down sampled exists, which is weird in the sense

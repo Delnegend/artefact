@@ -46,6 +46,7 @@ pub struct HuffmanTable {
 }
 
 impl HuffmanTable {
+    /// Build and validate decoding tables from code-length counts and symbols.
     pub fn new(
         codes: &[u8; 17],
         values: [u8; 256],
@@ -289,6 +290,7 @@ impl HuffmanTable {
     }
 }
 
+/// Construct the error returned for an invalid Huffman table.
 fn bad_table() -> DecodeErrors {
     DecodeErrors::HuffmanDecode("Bad Huffman Table".to_string())
 }

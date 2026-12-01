@@ -3,6 +3,7 @@ use std::{hint::black_box, simd::f32x8};
 use criterion::Criterion;
 use rand::RngExt;
 
+/// Convert a raster to block order using scalar copies.
 fn to_blocks(
     input: &[f32],
     output: &mut [f32],
@@ -41,6 +42,7 @@ fn to_blocks(
     }
 }
 
+/// Convert a raster to block order using SIMD loads and stores.
 fn to_blocks_simd(
     input: &[f32],
     output: &mut [f32],
@@ -82,6 +84,7 @@ fn to_blocks_simd(
     }
 }
 
+/// Convert a raster to block order in batches.
 fn to_blocks_batch(
     input: &[f32],
     output: &mut [f32],
@@ -122,6 +125,7 @@ fn to_blocks_batch(
     }
 }
 
+/// Convert block-ordered data to a raster using scalar copies.
 pub fn from_blocks(
     input: &[f32],
     output: &mut [f32],
@@ -160,6 +164,7 @@ pub fn from_blocks(
     }
 }
 
+/// Convert block-ordered data to a raster using SIMD loads and stores.
 pub fn from_blocks_simd(
     input: &[f32],
     output: &mut [f32],
@@ -201,6 +206,7 @@ pub fn from_blocks_simd(
     }
 }
 
+/// Convert block-ordered data to a raster in batches.
 pub fn from_blocks_batch(
     input: &[f32],
     output: &mut [f32],
@@ -241,6 +247,7 @@ pub fn from_blocks_batch(
     }
 }
 
+/// Register raster/block conversion benchmarks.
 pub fn blocks_benches(c: &mut Criterion) {
     let mut rng = rand::rng();
     let input: Vec<f32> = (0..512 * 512).map(|_| rng.random()).collect();

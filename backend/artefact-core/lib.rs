@@ -1,7 +1,11 @@
+//! JPEG artefact reduction and image encoding on CPU or GPU.
 #![feature(portable_simd)]
 
+/// JPEG coefficient decoding and input sources.
 mod jpeg;
+/// Solver implementations for supported execution backends.
 pub mod pipeline;
+/// Shared storage and transform utilities.
 mod utils;
 
 pub use pipeline::simd::traits::{FromSlice, SafeDiv, WriteTo};
@@ -48,10 +52,12 @@ use pipeline::scalar::solve;
 #[cfg(feature = "simd")]
 use pipeline::simd::solve;
 
+/// Errors encountered while decoding, solving, or encoding an image.
 #[derive(Debug)]
 pub enum ArtefactError {
     /// Returned by `Artefact::process` when `benchmark` mode is enabled.
     Benchmark,
+    /// A descriptive error from an underlying operation.
     Message(String),
 }
 
@@ -75,10 +81,15 @@ impl From<String> for ArtefactError {
 /// Supported output formats.
 #[derive(Clone, Copy, PartialEq, Eq)]
 pub enum OutputFormat {
+    /// Portable Network Graphics.
     Png,
+    /// WebP image format.
     Webp,
+    /// Tagged Image File Format.
     Tiff,
+    /// Windows bitmap format.
     Bmp,
+    /// JPEG XL image format.
     Jxl,
 }
 
@@ -123,6 +134,7 @@ pub fn encode_image<W: std::io::Write + std::io::Seek>(
         .map_err(|e| ArtefactError::Message(format!("image encoding failed: {e}")))
 }
 
+/// Encode raw RGB samples at the given bit depth as JPEG XL.
 fn encode_jxl<W: std::io::Write>(
     data: &[u8],
     width: u32,
@@ -157,13 +169,17 @@ fn encode_jxl<W: std::io::Write>(
     Ok(())
 }
 
+/// A single setting shared by all channels or one setting per channel.
 #[derive(Debug)]
 pub enum ValueCollection<T> {
+    /// Apply the same value to every channel.
     ForAll(T),
+    /// Apply individual values to the three channels.
     ForEach([T; 3]),
 }
 
 impl<T: Copy> ValueCollection<T> {
+    /// Expand a shared value into three channel values.
     const fn to_slice(&self) -> [T; 3] {
         match self {
             Self::ForAll(v) => [*v, *v, *v],
@@ -172,14 +188,21 @@ impl<T: Copy> ValueCollection<T> {
     }
 }
 
+/// Configuration and input for JPEG artefact reduction.
 #[derive(Debug)]
 pub struct Artefact {
+    /// Regularization weights per channel.
     weight: ValueCollection<f32>,
+    /// Fidelity weights per channel.
     pweight: ValueCollection<f32>,
+    /// Solver iteration counts per channel.
     iterations: ValueCollection<usize>,
+    /// Whether to solve color components independently.
     separate_components: bool,
+    /// Whether to stop after the benchmarked solver work.
     benchmark: bool,
 
+    /// JPEG input, if configured.
     source: Option<JpegSource>,
 }
 
@@ -196,9 +219,11 @@ impl Default for Artefact {
     }
 }
 
+/// Define consuming builder methods for solver settings.
 macro_rules! define_methods {
     ($($name:ident: $t:ty),+) => {
         $(
+            /// Set this solver option and return the updated configuration.
             #[must_use] pub const fn $name(mut self, $name: $t) -> Self {
                 self.$name = $name;
                 self
@@ -208,6 +233,7 @@ macro_rules! define_methods {
 }
 
 impl Artefact {
+    /// Set the JPEG input to process.
     #[must_use]
     pub fn source(mut self, source: JpegSource) -> Self {
         self.source = Some(source);
@@ -398,6 +424,7 @@ impl Artefact {
     }
 }
 
+/// Future producing an RGB image with the requested sample type.
 #[cfg(feature = "gpu")]
 type GpuProcessFuture<'a, T = u8> = std::pin::Pin<
     Box<dyn Future<Output = Result<image::ImageBuffer<image::Rgb<T>, Vec<T>>, ArtefactError>> + 'a>,
@@ -495,6 +522,7 @@ impl Artefact {
         self.process_auto_with(f32_to_u16_clamped)
     }
 
+    /// Select a GPU when available, otherwise use the CPU pipeline.
     fn process_auto_with<T: image::Primitive + 'static, F: Fn(f32) -> T + 'static>(
         &self,
         convert: F,
@@ -511,6 +539,7 @@ impl Artefact {
         })
     }
 
+    /// Process with an optional GPU context, falling back to CPU on failure.
     fn process_auto_with_context<T: image::Primitive + 'static, F: Fn(f32) -> T + 'static>(
         &self,
         ctx: Option<pipeline::gpu::GpuContext>,
@@ -599,10 +628,12 @@ impl Artefact {
     }
 }
 
+/// Tests for output sample depth conversion.
 #[cfg(test)]
 mod depth_tests {
     use super::{f32_to_u8_clamped, f32_to_u16_clamped};
 
+    /// Check clamping and fractional precision in 16-bit output.
     #[test]
     fn sixteen_bit_conversion_clamps_scales_and_rounds() {
         assert_eq!(f32_to_u16_clamped(-1.0), 0);
@@ -616,6 +647,7 @@ mod depth_tests {
     }
 }
 
+/// Tests for automatic GPU-to-CPU fallback.
 #[cfg(all(test, feature = "gpu", feature = "simd"))]
 mod auto_fallback_tests {
     use std::path::PathBuf;
@@ -624,12 +656,14 @@ mod auto_fallback_tests {
         Artefact, JpegSource, ValueCollection, f32_to_u8_clamped, f32_to_u16_clamped, pipeline::gpu,
     };
 
+    /// Locate the baseline JPEG fixture.
     fn baseline() -> JpegSource {
         let path =
             PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("tests/fixtures/baseline_420.jpg");
         JpegSource::File(path.display().to_string())
     }
 
+    /// Verify automatic processing falls back when GPU limits are insufficient.
     #[test]
     fn auto_falls_back_to_cpu_when_gpu_rejects_image_limits() {
         let make = || {

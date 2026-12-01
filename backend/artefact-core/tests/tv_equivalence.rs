@@ -4,22 +4,29 @@
 // via #[path].
 // Requires the `bench` feature. Run with: cargo test --features bench --test tv_equivalence
 
+//! Equivalence tests for total-variation kernels and width tilings.
 #![feature(portable_simd)]
 
+/// Parallel benchmark implementation of the TV gradient.
 #[path = "../benches/tv_par.rs"]
 mod tv_par;
+/// 64-lane benchmark implementation of the TV gradient.
 #[path = "../benches/tv_simd64.rs"]
 mod tv_simd64;
 
 use artefact_core::pipeline::simd::{adaptive_runs, tgv_gradient, tv_gradient, uniform_runs};
 use artefact_core::{AlignedF32, Aux, PixelDifference};
 
+/// Width of the test raster.
 const W: u32 = 1600;
+/// Height of the test raster.
 const H: u32 = 1200;
+/// Number of components in the test raster.
 const NCH: usize = 3;
 /// fp accumulation order differs across tiling, so allow tiny drift (last-ULP-ish)
 const TOL: f32 = 1e-3;
 
+/// Build deterministic component buffers for gradient comparisons.
 fn make_auxs() -> Vec<Aux> {
     let count = usize::try_from(W * H).unwrap_or(0);
     (0..NCH)
@@ -40,6 +47,7 @@ fn make_auxs() -> Vec<Aux> {
         .collect()
 }
 
+/// Duplicate all working buffers before running another implementation.
 fn clone_auxs(src: &[Aux]) -> Vec<Aux> {
     src.iter()
         .map(|a| Aux {
@@ -55,6 +63,7 @@ fn clone_auxs(src: &[Aux]) -> Vec<Aux> {
         .collect()
 }
 
+/// Find the largest objective-gradient difference between results.
 fn max_diff(a: &[Aux], b: &[Aux]) -> f32 {
     let mut m = 0.0_f32;
     for (ca, cb) in a.iter().zip(b) {
@@ -71,6 +80,7 @@ fn max_diff(a: &[Aux], b: &[Aux]) -> f32 {
     m
 }
 
+/// Compare the available TV gradient implementations.
 #[test]
 fn tv_implementations_match() {
     let base = make_auxs();
@@ -104,6 +114,7 @@ fn tv_implementations_match() {
 
 /// The adaptive 64/32/16/8 tiling must match the uniform x8 tiling of the same
 /// width-generic kernel (the per-width `tv_run::<N>` dispatch).
+/// Compare adaptive-width and uniform-width TV and TGV kernels.
 #[test]
 fn mixed_widths_match_uniform() {
     let base = make_auxs();

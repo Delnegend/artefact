@@ -110,12 +110,17 @@ fn tgv_run<const N: usize>(
     scatter_tgv(auxs, &state);
 }
 
+/// Per-channel second derivatives for a SIMD pixel run.
 struct SecondOrderGrads<const N: usize> {
+    /// Horizontal second derivatives.
     xx: [Simd<f32, N>; 3],
+    /// Vertical second derivatives.
     yy: [Simd<f32, N>; 3],
+    /// Symmetrized mixed derivatives.
     xy_sym: [Simd<f32, N>; 3],
 }
 
+/// Compute second-order backward differences for a SIMD run.
 fn compute_second_order<const N: usize>(
     auxs: &[Aux],
     nchannel: usize,
@@ -173,21 +178,35 @@ fn compute_second_order<const N: usize>(
     }
 }
 
+/// Inputs and boundary flags used to scatter a second-order gradient run.
 struct TgvRunState<'a, const N: usize> {
+    /// Number of active channels.
     nchannel: usize,
+    /// Per-channel horizontal second derivatives.
     g_xxs: &'a [Simd<f32, N>; 3],
+    /// Per-channel vertical second derivatives.
     g_yys: &'a [Simd<f32, N>; 3],
+    /// Per-channel symmetrized mixed derivatives.
     g_xy_syms: &'a [Simd<f32, N>; 3],
+    /// Cross-channel second-derivative norm per lane.
     g2_norm: Simd<f32, N>,
+    /// Channel-normalized regularization weight.
     alpha: Simd<f32, N>,
+    /// Raster index of the current run.
     idx: usize,
+    /// Raster index of the run above.
     above: usize,
+    /// Full-resolution padded image width.
     w_usize: usize,
+    /// Number of lanes excluding one boundary lane.
     n_minus_1: usize,
+    /// Whether the run touches the left and right edges.
     horizontal_edges: (bool, bool),
+    /// Whether the run touches the top and bottom edges.
     vertical_edges: (bool, bool),
 }
 
+/// Scatter second-order gradient contributions for all active channels.
 fn scatter_tgv<const N: usize>(auxs: &mut [Aux], s: &TgvRunState<'_, N>) {
     let two = Simd::<f32, N>::splat(2.0);
     let mask = s.g2_norm.simd_ne(Simd::<f32, N>::splat(0.0));
@@ -216,6 +235,7 @@ fn scatter_tgv<const N: usize>(auxs: &mut [Aux], s: &TgvRunState<'_, N>) {
     }
 }
 
+/// Scatter horizontal and mixed derivative contributions.
 fn scatter_horizontal<const N: usize>(
     obj_gradient: &mut [f32],
     s: &TgvRunState<'_, N>,
@@ -250,6 +270,7 @@ fn scatter_horizontal<const N: usize>(
     }
 }
 
+/// Scatter vertical and diagonal mixed derivative contributions.
 fn scatter_vertical_and_diag<const N: usize>(
     obj_gradient: &mut [f32],
     s: &TgvRunState<'_, N>,

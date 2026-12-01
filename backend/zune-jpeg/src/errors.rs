@@ -50,6 +50,7 @@ pub enum DecodeErrors {
     /// Too small output for size
     TooSmallOutput(usize, usize),
 
+    /// An error occurred while reading the input stream.
     IoErrors(ZByteIoError),
 
     /// Accessing headers before they are read

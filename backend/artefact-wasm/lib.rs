@@ -1,3 +1,5 @@
+//! WebAssembly bindings for JPEG artefact removal and image encoding.
+
 use std::io::Cursor;
 
 use artefact_core::{
@@ -5,18 +7,25 @@ use artefact_core::{
 };
 use wasm_bindgen::prelude::*;
 
+/// Output formats exported to JavaScript through wasm-bindgen.
 #[allow(clippy::float_cmp)]
 mod output_format {
     use wasm_bindgen::prelude::*;
 
     // `#[wasm_bindgen]` on C-style enums emits an exact float comparison in 0.2.130+.
+    /// Encoded image format requested by the JavaScript caller.
     #[derive(Clone, Copy)]
     #[wasm_bindgen]
     pub enum OutputFormat {
+        /// Portable Network Graphics.
         Png,
+        /// WebP image format.
         Webp,
+        /// Tagged Image File Format.
         Tiff,
+        /// Bitmap image format.
         Bmp,
+        /// JPEG XL image format.
         Jxl,
     }
 }

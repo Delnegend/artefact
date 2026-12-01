@@ -52,6 +52,7 @@ pub struct Components {
     pub needed: bool,
     /// Upsample scanline
     pub raw_coeff: Vec<i16>,
+    /// Decoded DCT coefficients for the component's blocks.
     pub dct_coefs: Vec<i16>,
     /// Upsample destination, stores a scanline worth of sub sampled data
     pub upsample_dest: Vec<i16>,
@@ -59,18 +60,27 @@ pub struct Components {
     pub row_up: Vec<i16>,
     /// current row, used to handle MCU boundaries again
     pub row: Vec<i16>,
+    /// Scratch destination for upsampling the first row.
     pub first_row_upsample_dest: Vec<i16>,
+    /// Current position in the inverse DCT output.
     pub idct_pos: usize,
+    /// Component width used when arranging MCU blocks.
     pub w2: usize,
 
+    /// Horizontal and vertical upsampling required for this component.
     pub sample_ratio: SampleRatios,
-    // a very annoying bug
+    /// Multiplier used to size the upsampling buffer for particular sampling layouts.
     pub fix_an_annoying_bug: usize,
 
+    /// Horizontal sampling factor relative to the image's maximum factor.
     pub horizontal_samp_factor: SampleFactor,
+    /// Vertical sampling factor relative to the image's maximum factor.
     pub vertical_samp_factor: SampleFactor,
+    /// Component width rounded to the MCU boundary, in pixels.
     pub rounded_px_w: u32,
+    /// Component height rounded to the MCU boundary, in pixels.
     pub rounded_px_h: u32,
+    /// Number of pixels in the rounded component plane.
     pub rounded_px_count: usize,
 }
 
@@ -189,15 +199,21 @@ pub enum ComponentID {
     Q,
 }
 
+/// Axes along which a component requires upsampling.
 #[derive(Copy, Debug, Clone, PartialEq, Eq)]
 pub enum SampleRatios {
+    /// Upsample horizontally and vertically.
     HV,
+    /// Upsample vertically only.
     V,
+    /// Upsample horizontally only.
     H,
+    /// No upsampling is required.
     None,
 }
 
 impl SampleRatios {
+    /// Return the corresponding total sample expansion factor.
     #[must_use]
     pub const fn sample(self) -> usize {
         match self {

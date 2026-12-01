@@ -1,10 +1,14 @@
+//! Integration tests for writing encoded images to standard output.
+
 use std::{path::PathBuf, process::Command};
 
+/// Locate the JPEG fixture shared with the core crate's tests.
 fn fixture() -> PathBuf {
     PathBuf::from(env!("CARGO_MANIFEST_DIR"))
         .join("../artefact-core/tests/fixtures/baseline_420.jpg")
 }
 
+/// Encoded output contains image bytes while diagnostic messages go to stderr.
 #[test]
 fn stdout_contains_only_the_requested_image() {
     for (format, sixteen_bit) in [("png", false), ("png", true), ("tiff", false), ("jxl", true)] {
@@ -28,6 +32,7 @@ fn stdout_contains_only_the_requested_image() {
     }
 }
 
+/// Invalid output settings fail without emitting partial image data.
 #[test]
 fn stdout_rejects_invalid_format_without_writing_image() {
     let output = Command::new(env!("CARGO_BIN_EXE_artefact-cli"))

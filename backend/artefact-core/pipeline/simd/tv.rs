@@ -165,14 +165,21 @@ fn compute_norm(auxs: &[Aux], norm: &mut [f32], max_rounded_px_w: u32) {
 /// Gather one run's TV gradient: own `-(gx+gy)/n` plus the left pixel's `gx/n`
 /// and the pixel above's `gy/n`.
 struct GatherCtx<'a> {
+    /// Horizontal forward differences for this channel.
     gx: &'a [f32],
+    /// Vertical forward differences for this channel.
     gy: &'a [f32],
+    /// Cross-channel gradient norm at each pixel.
     norm: &'a [f32],
+    /// Full-resolution padded image width.
     max_rounded_px_w: u32,
+    /// Number of active channels.
     nchannel: usize,
+    /// Row being gathered.
     y: u32,
 }
 
+/// Gather one run of TV gradient contributions into the objective.
 fn gather_run<const N: usize>(ctx: &GatherCtx<'_>, x0: u32, obj: &mut [f32]) {
     let &GatherCtx {
         gx,

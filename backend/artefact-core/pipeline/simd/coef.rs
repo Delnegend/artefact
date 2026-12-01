@@ -11,13 +11,21 @@ use crate::{
     utils::{auxiliary::AuxTraits, dct::idct8x8},
 };
 
+/// Component geometry and quantization operations needed by the SIMD solver.
 pub trait Coef: AuxTraits {
+    /// Return the component width rounded to the block grid.
     fn rounded_px_w(&self) -> u32;
+    /// Return the component height rounded to the block grid.
     fn rounded_px_h(&self) -> u32;
+    /// Return the number of blocks per row.
     fn block_w(&self) -> u32;
+    /// Return the number of block rows.
     fn block_h(&self) -> u32;
+    /// Return the total number of blocks.
     fn block_count(&self) -> u32;
+    /// Return the horizontal subsampling factor.
     fn horiz_factor(&self) -> u32;
+    /// Return the vertical subsampling factor.
     fn vert_factor(&self) -> u32;
 
     /// Clamp one dequantized 8x8 Discrete Cosine Transform (DCT) block (64
@@ -26,24 +34,39 @@ pub trait Coef: AuxTraits {
 }
 
 #[derive(Debug, Clone, Default)]
+/// JPEG component coefficients and cached values for SIMD optimization.
 pub struct SIMDCoef {
+    /// Component width rounded to the block grid.
     pub rounded_px_w: u32,
+    /// Component height rounded to the block grid.
     pub rounded_px_h: u32,
+    /// Number of rounded component pixels.
     pub rounded_px_count: u32,
 
+    /// Number of blocks per row.
     pub block_w: u32,
+    /// Number of block rows.
     pub block_h: u32,
+    /// Total number of blocks.
     pub block_count: u32,
 
+    /// Horizontal component subsampling factor.
     pub horizontal_samp_factor: SampleFactor,
+    /// Vertical component subsampling factor.
     pub vertical_samp_factor: SampleFactor,
 
+    /// Quantized DCT coefficients, one vector per block.
     pub dct_coefs: Vec<f32x64>,
+    /// Quantization steps for one block.
     pub quant_table: f32x64,
+    /// Squared quantization steps for the fidelity gradient.
     pub quant_table_squared: f32x64,
 
+    /// Lower dequantized interval bounds for each block.
     pub dequant_dct_coefs_min: Vec<f32x64>,
+    /// Upper dequantized interval bounds for each block.
     pub dequant_dct_coefs_max: Vec<f32x64>,
+    /// Initial decoded component pixels in raster order.
     pub image_data: Vec<f32>,
 }
 

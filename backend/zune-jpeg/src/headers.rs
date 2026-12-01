@@ -24,7 +24,7 @@ use crate::errors::DecodeErrors;
 use crate::huffman::HuffmanTable;
 use crate::misc::{SOFMarkers, UN_ZIGZAG};
 
-///**B.2.4.2 Huffman table-specification syntax**
+/// Parse a Huffman table specification (JPEG section B.2.4.2).
 #[allow(clippy::similar_names, clippy::cast_sign_loss)]
 pub fn parse_huffman<T: ZByteReaderTrait>(
     decoder: &mut JpegDecoder<T>,
@@ -125,7 +125,7 @@ where
     Ok(())
 }
 
-///**B.2.4.1 Quantization table-specification syntax**
+/// Parse a quantization table specification (JPEG section B.2.4.1).
 #[allow(clippy::cast_possible_truncation, clippy::needless_range_loop)]
 pub fn parse_dqt<T: ZByteReaderTrait>(img: &mut JpegDecoder<T>) -> Result<(), DecodeErrors> {
     // read length
@@ -521,6 +521,7 @@ pub fn parse_app1<T: ZByteReaderTrait>(decoder: &mut JpegDecoder<T>) -> Result<(
     Ok(())
 }
 
+/// Parse an APP2 segment and retain any embedded ICC profile chunk.
 pub fn parse_app2<T: ZByteReaderTrait>(decoder: &mut JpegDecoder<T>) -> Result<(), DecodeErrors> {
     let mut length = usize::from(decoder.stream.get_u16_be());
 

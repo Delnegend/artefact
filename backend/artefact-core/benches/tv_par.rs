@@ -98,6 +98,7 @@ pub fn tv_gradient_par(
         });
 }
 
+/// Compute horizontal and vertical forward differences for a SIMD group.
 fn compute_forward_differents(
     max_rounded_px_w: u32,
     max_rounded_px_h: u32,
@@ -187,18 +188,29 @@ fn compute_forward_differents(
     }
 }
 
+/// Geometry and intermediate gradients for one SIMD derivative update.
 struct DerivParams {
+    /// Current raster row.
     curr_row: u32,
+    /// Column of the current SIMD group.
     curr_row_px_idx: u32,
+    /// Width of the padded raster.
     max_rounded_px_w: u32,
+    /// Height of the padded raster.
     max_rounded_px_h: u32,
+    /// Linear index of the first pixel in the group.
     curr_px_idx_start_of_group: usize,
+    /// Horizontal forward differences.
     gx: f32x8,
+    /// Vertical forward differences.
     gy: f32x8,
+    /// Gradient weighting factor.
     alpha: f32x8,
+    /// Combined gradient norm across channels.
     g_norm: f32x8,
 }
 
+/// Scatter normalized forward-difference derivatives into the objective gradient.
 fn compute_derivatives(aux: &mut Aux, p: &DerivParams) {
     let group_at_right_edge = p.curr_row_px_idx.saturating_add(8) >= p.max_rounded_px_w;
     let group_at_bottom_edge = p.curr_row == p.max_rounded_px_h.saturating_sub(1);

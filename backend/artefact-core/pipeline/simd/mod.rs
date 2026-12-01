@@ -1,12 +1,22 @@
+/// SIMD row tiling and dispatch.
 mod adaptive_width;
+/// SIMD-ready JPEG component data.
 mod coef;
+/// SIMD DCT data-fidelity gradient.
 mod dct_gradient;
+/// Accelerated solver iteration and initialization.
 mod fista;
+/// Projection onto JPEG quantization intervals.
 mod projection;
+/// SIMD lane loading and accumulation helpers.
 mod run;
+/// SIMD projected solver step.
 mod step;
+/// Second-order regularization gradient.
 mod tgv;
+/// SIMD slice arithmetic helpers.
 pub mod traits;
+/// First-order regularization gradient.
 mod tv;
 
 use rayon::prelude::*;

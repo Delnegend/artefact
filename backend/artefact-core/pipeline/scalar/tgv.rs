@@ -30,15 +30,23 @@ pub fn tgv_gradient(
     tv2
 }
 
+/// Geometry and weight for one second-order gradient contribution.
 struct TgvPxParams {
+    /// Full-resolution padded image width.
     max_rounded_px_w: u32,
+    /// Full-resolution padded image height.
     max_rounded_px_h: u32,
+    /// Number of active channels.
     nchannel: usize,
+    /// Second-order regularization weight.
     alpha: f32,
+    /// Horizontal coordinate of the current pixel.
     curr_x: u32,
+    /// Vertical coordinate of the current pixel.
     curr_y: u32,
 }
 
+/// Accumulate the second-order objective and scatter its gradient for one pixel.
 fn tgv_gradient_px(params: &TgvPxParams, auxs: &mut [Aux], tv2: &mut f64) {
     let mut g_xxs = [0.0; 3];
     let mut g_xy_syms = [0.0; 3];
@@ -68,6 +76,7 @@ fn tgv_gradient_px(params: &TgvPxParams, auxs: &mut [Aux], tv2: &mut f64) {
     }
 }
 
+/// Compute per-channel second derivatives from the first-order differences.
 fn compute_second_order(
     params: &TgvPxParams,
     auxs: &mut [Aux],
@@ -126,6 +135,7 @@ fn compute_second_order(
     }
 }
 
+/// Scatter the normalized second-order derivatives into the objective gradients.
 fn scatter_tgv_grad(
     params: &TgvPxParams,
     auxs: &mut [Aux],

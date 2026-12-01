@@ -3,8 +3,6 @@ use crate::utils::dct::idct8x8;
 
 /// Objective gradient of the Discrete Cosine Transform (DCT) data-fidelity term
 /// (the distance of the current coefficients from the quantized originals).
-///
-/// N.B. destroys `cos`.
 pub fn dct_gradient(
     max_rounded_px_w: u32,    // Maximum width after rounding to block size
     max_rounded_px_h: u32,    // Maximum height after rounding to block size

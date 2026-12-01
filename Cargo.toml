@@ -28,9 +28,13 @@ zune-jpeg = { path = "backend/zune-jpeg" }
 zune-jpegxl = { version = "=0.5.2", default-features = false, features = ["std"] }
 zune-ppm = { version = "0.5.0-rc0" }
 
+[workspace.lints.rust]
+missing_docs = "deny"
+
 [workspace.lints.clippy]
 pedantic = { level = "deny", priority = -1 }
 nursery = { level = "deny", priority = -1 }
+missing_docs_in_private_items = "deny"
 unwrap_used = "deny"
 expect_used = "deny"
 indexing_slicing = "deny"

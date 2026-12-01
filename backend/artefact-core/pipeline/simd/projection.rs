@@ -69,6 +69,7 @@ where
     }
 }
 
+/// Compute subsampled means and preserve the full-resolution residual.
 fn downsample_mean<C: Coef>(max_w: u32, max_h: u32, aux: &mut Aux, coef: &C) {
     let v_samp = coef.vert_factor();
     let h_samp = coef.horiz_factor();
@@ -118,6 +119,7 @@ fn downsample_mean<C: Coef>(max_w: u32, max_h: u32, aux: &mut Aux, coef: &C) {
     }
 }
 
+/// Restore the residual around the projected subsampled means.
 fn upsample_mean<C: Coef>(max_w: u32, aux: &mut Aux, coef: &C) {
     let v_samp = coef.vert_factor();
     let h_samp = coef.horiz_factor();

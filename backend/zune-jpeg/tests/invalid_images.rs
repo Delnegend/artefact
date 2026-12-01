@@ -6,6 +6,8 @@
  * You can redistribute it or modify it under terms of the MIT, Apache License or Zlib license
  */
 
+//! Regression tests for malformed JPEG input.
+
 use zune_core::bytestream::ZCursor;
 use zune_jpeg::JpegDecoder;
 

@@ -27,6 +27,7 @@ use std::{hint::black_box, path::PathBuf, time::Duration};
 use artefact_core::{Artefact, JpegSource};
 use criterion::Criterion;
 
+/// Find the configured or default benchmark JPEG.
 fn sample() -> Option<PathBuf> {
     let path = std::env::var("ARTEFACT_BENCH_INPUT").map_or_else(
         |_| PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("../../assets/sample.420.input.jpg"),
@@ -35,6 +36,7 @@ fn sample() -> Option<PathBuf> {
     path.exists().then_some(path)
 }
 
+/// Register full CPU solver benchmarks when the sample exists.
 pub fn solve_benches(c: &mut Criterion) {
     let Some(path) = sample() else {
         eprintln!("skipping solve bench: sample asset not found (run `just sample`)");

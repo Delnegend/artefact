@@ -12,8 +12,11 @@ use super::GpuError;
 /// State fields per channel buffer, each `count` floats long. Kernels name the
 /// rest (`F_OBJ` .. `F_HYY`) in `shaders/solver.wgsl`.
 pub(super) const F_FDATA: u32 = 0;
+/// Index of the FISTA momentum state field.
 pub(super) const F_FISTA: u32 = 1;
+/// Index of the cosine-transform scratch field.
 pub(super) const F_COS: u32 = 8;
+/// Number of full-resolution state fields per channel.
 const CHANNEL_FIELDS: u32 = 9;
 /// Solver channels (Y, Cb, Cr), one storage buffer each.
 pub(super) const MAX_CHANNELS: usize = 3;
@@ -27,8 +30,11 @@ const MAX_REDUCE_GROUPS: u32 = 1024;
 /// The device limits the solver's layout depends on.
 #[derive(Clone, Copy, Debug)]
 pub(super) struct DeviceLimits {
+    /// Maximum size of a buffer in bytes.
     pub(super) buffer_size: u64,
+    /// Maximum size of a storage-buffer binding in bytes.
     pub(super) storage_binding_size: u64,
+    /// Maximum workgroups in each dispatch dimension.
     pub(super) workgroups_per_dimension: u32,
 }
 
@@ -46,11 +52,14 @@ impl From<&wgpu::Limits> for DeviceLimits {
 /// so work larger than one dispatch dimension folds into rows.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub(super) struct Grid {
+    /// Number of workgroups per row.
     pub(super) x: u32,
+    /// Number of workgroup rows.
     pub(super) y: u32,
 }
 
 impl Grid {
+    /// Fold workgroups into a supported grid and validate invocation indices.
     fn new(
         what: &str,
         groups: u32,
@@ -75,6 +84,7 @@ impl Grid {
         Ok(Self { x, y })
     }
 
+    /// Build a grid for a given number of per-pixel invocations.
     fn for_pixels(what: &str, invocations: u32, limits: &DeviceLimits) -> Result<Self, GpuError> {
         Self::new(
             what,
@@ -88,12 +98,19 @@ impl Grid {
 /// Geometry of one JPEG component.
 #[derive(Clone, Copy, Debug)]
 pub(super) struct ComponentShape {
+    /// Component width padded to complete blocks, in pixels.
     pub(super) rounded_w: u32,
+    /// Component height padded to complete blocks, in pixels.
     pub(super) rounded_h: u32,
+    /// Number of blocks across the component.
     pub(super) block_w: u32,
+    /// Number of blocks down the component.
     pub(super) block_h: u32,
+    /// Total number of component blocks.
     pub(super) block_count: u32,
+    /// Horizontal sampling factor relative to the full-resolution grid.
     pub(super) h_factor: u32,
+    /// Vertical sampling factor relative to the full-resolution grid.
     pub(super) v_factor: u32,
 }
 
@@ -123,6 +140,7 @@ impl ComponentShape {
             .ok_or_else(|| invalid("component pixel count overflows u32"))
     }
 
+    /// Return the number of block coefficients, checking for overflow.
     fn coef_len(&self) -> Result<u32, GpuError> {
         self.block_count
             .checked_mul(64)
@@ -161,10 +179,12 @@ pub(super) struct AuxLayout {
     pub(super) a_partials: u32,
     /// Per-channel L2 norms (`nchannel`).
     pub(super) a_l2: u32,
+    /// Total length of the auxiliary buffer in floats.
     pub(super) len: u32,
 }
 
 impl AuxLayout {
+    /// Pack the auxiliary regions, rejecting offsets beyond shader indexing.
     fn new(
         count: u32,
         nchannel: u32,
@@ -198,16 +218,21 @@ impl AuxLayout {
 /// Every size, offset and dispatch grid of one solve.
 #[derive(Clone, Debug)]
 pub(super) struct Layout {
+    /// Padded full-resolution grid width.
     pub(super) max_w: u32,
+    /// Padded full-resolution grid height.
     pub(super) max_h: u32,
     /// Pixels of the padded full-resolution grid.
     pub(super) count: u32,
+    /// Number of active component channels.
     pub(super) nchannel: u32,
     /// `f32` elements of each channel state buffer.
     pub(super) channel_len: u32,
+    /// Offsets and size of the shared auxiliary buffer.
     pub(super) aux: AuxLayout,
     /// Per-channel coefficient offset, relative to `aux.a_coefs`.
     coef_offsets: [u32; MAX_CHANNELS],
+    /// Number of first-stage reduction workgroups per channel.
     pub(super) reduce_groups: u32,
     /// `count * nchannel` invocations.
     pub(super) pixel_grid: Grid,
@@ -326,6 +351,7 @@ pub(super) fn f32_bytes(elements: u32) -> u64 {
     u64::from(elements).saturating_mul(4)
 }
 
+/// Reject a buffer that exceeds either the device or storage-binding limit.
 fn check_binding(what: &str, elements: u32, limits: &DeviceLimits) -> Result<(), GpuError> {
     let bytes = f32_bytes(elements);
     let limit = limits.buffer_size.min(limits.storage_binding_size);
@@ -337,10 +363,12 @@ fn check_binding(what: &str, elements: u32, limits: &DeviceLimits) -> Result<(),
     Ok(())
 }
 
+/// Construct an error for malformed solver input.
 fn invalid(message: &str) -> GpuError {
     GpuError::Runtime(format!("invalid GPU input: {message}"))
 }
 
+/// Device-independent layout and limit checks.
 #[cfg(test)]
 mod tests {
     use super::{ComponentShape, DeviceLimits, Grid, Layout};
@@ -359,6 +387,7 @@ mod tests {
         workgroups_per_dimension: 65_535,
     };
 
+    /// Construct a block-padded component with equal sampling factors.
     fn shape(w: u32, h: u32, factor: u32) -> ComponentShape {
         let (block_w, block_h) = (w.div_ceil(8), h.div_ceil(8));
         ComponentShape {
@@ -378,6 +407,7 @@ mod tests {
         [shape(w, h, 1), chroma, chroma]
     }
 
+    /// Extract an unsupported-layout message, failing for any other result.
     fn unsupported(result: Result<Layout, GpuError>) -> String {
         match result {
             Err(GpuError::Unsupported(message)) => message,
@@ -385,6 +415,7 @@ mod tests {
         }
     }
 
+    /// UHD requires raised storage limits and folded dispatches.
     #[test]
     fn issue_55_uhd_exceeds_default_limits_but_fits_desktop_limits() {
         let shapes = yuv420(3840, 2160);
@@ -398,6 +429,7 @@ mod tests {
         assert_eq!(layout.reduce_groups, 1024);
     }
 
+    /// An 8K image fits representative desktop limits.
     #[test]
     fn eight_k_fits_desktop_limits() {
         let layout = Layout::new(&yuv420(7680, 4320), 7680, 4320, &DESKTOP).expect("8K layout");
@@ -405,6 +437,7 @@ mod tests {
         assert_eq!(layout.component_grid, Grid { x: 65_535, y: 2 });
     }
 
+    /// Buffers exactly at either limit are accepted, but larger ones are not.
     #[test]
     fn buffer_and_binding_limits_are_inclusive() {
         let shapes = [shape(64, 64, 1)];
@@ -430,6 +463,7 @@ mod tests {
         }
     }
 
+    /// Dispatches fold across rows and reject work beyond the grid capacity.
     #[test]
     fn grids_fold_into_rows_until_both_dimensions_are_full() {
         let limits = DeviceLimits {
@@ -444,6 +478,7 @@ mod tests {
         assert!(matches!(grid(0), Err(GpuError::Runtime(_))));
     }
 
+    /// Dispatch invocation indices must remain representable in WGSL.
     #[test]
     fn invocation_ids_must_fit_u32() {
         let limits = DeviceLimits {
@@ -457,6 +492,7 @@ mod tests {
         ));
     }
 
+    /// Invalid component geometry and channel counts are rejected.
     #[test]
     fn rejects_inconsistent_or_oversized_components() {
         let mut bad = shape(16, 16, 1);
@@ -473,6 +509,7 @@ mod tests {
         assert!(Layout::new(&four, 16, 16, &DESKTOP).is_err());
     }
 
+    /// Auxiliary regions and channel metadata occupy the expected offsets.
     #[test]
     fn aux_regions_are_disjoint_and_ordered() {
         let shapes = yuv420(100, 60);

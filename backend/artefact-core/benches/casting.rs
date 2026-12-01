@@ -3,10 +3,12 @@ use std::hint::black_box;
 use criterion::Criterion;
 use rand::RngExt;
 
+/// Numerically convert unsigned samples to floating-point values.
 fn safe_cast(input: Vec<u16>) -> Vec<f32> {
     input.into_iter().map(f32::from).collect()
 }
 
+/// Copy sample bytes into the legacy benchmark's floating-point buffer.
 fn unsafe_cast(input: &[u16]) -> Vec<f32> {
     let mut output: Vec<f32> = Vec::with_capacity(input.len());
     // SAFETY: `output` has capacity `input.len()`, and `f32` is plain old data;
@@ -20,6 +22,7 @@ fn unsafe_cast(input: &[u16]) -> Vec<f32> {
     output
 }
 
+/// Register safe conversion and legacy byte-copy benchmarks.
 pub fn casting_benches(c: &mut Criterion) {
     let mut rng = rand::rng();
     let input: Vec<u16> = (0..512 * 512).map(|_| rng.random()).collect();

@@ -1,8 +1,11 @@
 use crate::utils::aligned::AlignedF32;
 
+/// Horizontal and vertical forward differences for a component.
 #[derive(Debug)]
 pub struct PixelDifference {
+    /// Horizontal pixel differences.
     pub x: AlignedF32,
+    /// Vertical pixel differences.
     pub y: AlignedF32,
 }
 
@@ -15,6 +18,7 @@ pub struct Aux {
     /// Gradient (derivative) of the objective function
     pub obj_gradient: AlignedF32,
 
+    /// Intermediate horizontal and vertical pixel differences.
     pub pixel_diff: PixelDifference,
 
     /// Image data
@@ -24,6 +28,7 @@ pub struct Aux {
     pub fista: AlignedF32,
 }
 
+/// Component data needed to initialize solver working buffers.
 pub trait AuxTraits {
     /// Number of elements [`AuxTraits::init_dct_target_into`] writes (the component's rounded
     /// pixel count, i.e. `block_count * 64`).

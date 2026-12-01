@@ -34,19 +34,25 @@ use std::{
 use artefact_core::{Artefact, JpegSource, ValueCollection, pipeline::gpu::GpuContext};
 use criterion::{BenchmarkId, Criterion, criterion_group, criterion_main};
 
+/// One input and iteration count in the benchmark matrix.
 #[derive(Clone)]
 struct Case {
+    /// Human-readable benchmark identifier.
     id: &'static str,
+    /// Path to the JPEG input.
     path: PathBuf,
+    /// Number of solver iterations.
     iterations: usize,
 }
 
+/// Small committed fixtures and iteration checkpoints.
 const SMOKE_CASES: &[(&str, &str, &[usize])] = &[
     ("tiny-420", "tests/fixtures/baseline_420.jpg", &[1, 5]),
     ("tiny-444", "tests/fixtures/baseline_444.jpg", &[1, 5]),
     ("odd-420", "tests/fixtures/odd_420.jpg", &[1, 5]),
 ];
 
+/// Full-sized sample fixtures and production iteration counts.
 const FULL_CASES: &[(&str, &str, &[usize])] = &[
     ("sample-420", "../../assets/sample.420.input.jpg", &[50]),
     ("sample-422", "../../assets/sample.422.input.jpg", &[50]),
@@ -56,6 +62,7 @@ const FULL_CASES: &[(&str, &str, &[usize])] = &[
     ("sample-j444", "../../assets/sample.j444.input.jpg", &[50]),
 ];
 
+/// Select benchmark cases from environment settings and available fixtures.
 fn selected_cases() -> Vec<Case> {
     let manifest = PathBuf::from(env!("CARGO_MANIFEST_DIR"));
     if let Ok(path) = std::env::var("ARTEFACT_BENCH_INPUT") {
@@ -101,6 +108,7 @@ fn selected_cases() -> Vec<Case> {
     cases
 }
 
+/// Configure the production solver for a benchmark case.
 fn artefact(path: &Path, iterations: usize) -> Artefact {
     Artefact::default()
         .source(JpegSource::File(path.display().to_string()))
@@ -108,6 +116,7 @@ fn artefact(path: &Path, iterations: usize) -> Artefact {
         .iterations(ValueCollection::ForAll(iterations))
 }
 
+/// Register matching CPU and GPU benchmarks for each selected case.
 pub fn gpu_benches(c: &mut Criterion) {
     let cases: Vec<Case> = selected_cases()
         .into_iter()

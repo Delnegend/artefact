@@ -3,6 +3,7 @@ use rayon::prelude::*;
 use super::coef::Coef;
 use crate::utils::{auxiliary::Aux, macros::mul_add};
 
+/// Convert a pixel count to float, saturating at the largest u32.
 fn usize_to_f32(n: usize) -> f32 {
     let clamped = u32::try_from(n).unwrap_or(u32::MAX);
     let hi = f32::from(u16::try_from(clamped >> 16).unwrap_or(u16::MAX));

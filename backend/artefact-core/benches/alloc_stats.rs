@@ -37,9 +37,12 @@ use std::{
 
 use artefact_core::{Artefact, JpegSource};
 
+/// Allocator wrapper that counts allocated blocks and bytes.
 struct Counting;
 
+/// Number of allocation requests observed.
 static ALLOCS: AtomicUsize = AtomicUsize::new(0);
+/// Total bytes requested from the allocator.
 static BYTES: AtomicUsize = AtomicUsize::new(0);
 
 unsafe impl GlobalAlloc for Counting {
@@ -66,9 +69,11 @@ unsafe impl GlobalAlloc for Counting {
     }
 }
 
+/// Global counting allocator used by this benchmark.
 #[global_allocator]
 static ALLOCATOR: Counting = Counting;
 
+/// Find the configured or default sample image.
 fn sample() -> Option<PathBuf> {
     let path = std::env::var("ARTEFACT_BENCH_INPUT").map_or_else(
         |_| PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("../../assets/sample.420.input.jpg"),
@@ -77,16 +82,19 @@ fn sample() -> Option<PathBuf> {
     path.exists().then_some(path)
 }
 
+/// Configure a solver for the selected input and benchmark mode.
 fn build(input: &str, benchmark: bool) -> Artefact {
     Artefact::default()
         .source(JpegSource::File(input.to_string()))
         .benchmark(benchmark)
 }
 
+/// Run one solve while retaining the result for measurement.
 fn solve(input: &str, benchmark: bool) {
     let _ = black_box(build(input, benchmark).process());
 }
 
+/// Measure allocation counts and repeated solver wall times.
 fn main() {
     let Some(path) = sample() else {
         eprintln!("skipped: sample asset not found (run `just sample`)");

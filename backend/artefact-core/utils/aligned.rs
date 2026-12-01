@@ -16,9 +16,12 @@ use std::{
 #[derive(Clone)]
 struct Chunk(#[allow(dead_code)] [f32; 16]);
 
+/// A dynamically sized, cache-line-aligned array of floating-point values.
 #[derive(Default)]
 pub struct AlignedF32 {
+    /// Backing allocation in aligned chunks.
     chunks: Vec<Chunk>,
+    /// Number of exposed values, excluding chunk padding.
     len: usize,
 }
 
@@ -32,6 +35,7 @@ impl AlignedF32 {
         }
     }
 
+    /// View the initialized values without trailing padding.
     const fn as_slice(&self) -> &[f32] {
         // SAFETY: `Chunk` is `#[repr(align(64))]` around `[f32; 16]` (64 bytes,
         // already a multiple of the alignment), so it has the same layout as its
@@ -40,6 +44,7 @@ impl AlignedF32 {
         unsafe { std::slice::from_raw_parts(self.chunks.as_ptr().cast::<f32>(), self.len) }
     }
 
+    /// Mutably view the initialized values without trailing padding.
     const fn as_mut_slice(&mut self) -> &mut [f32] {
         // SAFETY: as `as_slice`, and `&mut self` guarantees exclusive access.
         unsafe { std::slice::from_raw_parts_mut(self.chunks.as_mut_ptr().cast::<f32>(), self.len) }

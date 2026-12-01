@@ -1,3 +1,5 @@
+//! Sampling factors used by JPEG frame components.
+
 use core::{fmt::Display, ops::Div};
 
 /// A per-component sampling factor from the SOF header.
@@ -5,13 +7,17 @@ use core::{fmt::Display, ops::Div};
 /// JPEG allows 1, 2 or 4 (4 only for horizontal, in practice, e.g. 4:1:1).
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Default)]
 pub enum SampleFactor {
+    /// One sample per sampling unit.
     #[default]
     One,
+    /// Two samples per sampling unit.
     Two,
+    /// Four samples per sampling unit.
     Four,
 }
 
 impl SampleFactor {
+    /// Return the numeric sampling factor.
     #[must_use]
     pub const fn value(self) -> u8 {
         match self {
@@ -21,11 +27,13 @@ impl SampleFactor {
         }
     }
 
+    /// Return the sampling factor as a `u8`.
     #[must_use]
     pub const fn u8(self) -> u8 {
         self.value()
     }
 
+    /// Return the sampling factor as a `u16`.
     #[must_use]
     pub const fn u16(self) -> u16 {
         match self {
@@ -35,6 +43,7 @@ impl SampleFactor {
         }
     }
 
+    /// Return the sampling factor as a `u32`.
     #[must_use]
     pub const fn u32(self) -> u32 {
         match self {
@@ -44,6 +53,7 @@ impl SampleFactor {
         }
     }
 
+    /// Return the sampling factor as a `usize`.
     #[must_use]
     pub const fn usize(self) -> usize {
         match self {

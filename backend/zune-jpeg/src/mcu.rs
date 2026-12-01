@@ -6,6 +6,8 @@
  * You can redistribute it or modify it under terms of the MIT, Apache License or Zlib license
  */
 
+//! Baseline minimum coded unit decoding and restart handling.
+
 use alloc::{format, vec};
 use core::cmp::min;
 
@@ -204,6 +206,7 @@ impl<T: ZByteReaderTrait> JpegDecoder<T> {
 
         Ok(())
     }
+    /// Decode one row of MCUs into the component coefficient buffers.
     fn decode_mcu_width(
         &mut self,
         mcu_width: usize,
@@ -323,9 +326,9 @@ impl<T: ZByteReaderTrait> JpegDecoder<T> {
         }
         Ok(false)
     }
-    // handle RST markers.
-    // No-op if not using restarts
-    // this routine is shared with mcu_prog
+    /// Handle an expired restart interval, or do nothing when restarts are disabled.
+    ///
+    /// This routine is shared with progressive decoding.
     #[cold]
     pub(crate) fn handle_rst(&mut self, stream: &mut BitStream) -> Result<(), DecodeErrors> {
         self.todo = if self.restart_interval != 0 {

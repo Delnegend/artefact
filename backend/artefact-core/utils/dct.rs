@@ -2,15 +2,24 @@
 //! `fft2d.zip`, `shrtdct.c`; Copyright Takuya OOURA 1996-2001).
 use crate::utils::macros::mul_add;
 
+/// Real rotation coefficient for frequency 1.
 pub const C8_1R: f32 = 0.490_392_63_f32;
+/// Imaginary rotation coefficient for frequency 1.
 pub const C8_1I: f32 = 0.097_545_16_f32;
+/// Real rotation coefficient for frequency 2.
 pub const C8_2R: f32 = 0.461_939_75_f32;
+/// Imaginary rotation coefficient for frequency 2.
 pub const C8_2I: f32 = 0.191_341_71_f32;
+/// Real rotation coefficient for frequency 3.
 pub const C8_3R: f32 = 0.415_734_8_f32;
+/// Imaginary rotation coefficient for frequency 3.
 pub const C8_3I: f32 = 0.277_785_12_f32;
+/// Real rotation coefficient for frequency 4.
 pub const C8_4R: f32 = 0.353_553_38_f32;
+/// Normalization factor for the frequency-4 rotation.
 pub const W8_4R: f32 = std::f32::consts::FRAC_1_SQRT_2;
 
+/// Apply the inverse eight-by-eight DCT in place.
 pub fn idct8x8(a: &mut [f32; 64]) {
     // Column pass (8 columns, stride 8) via row slices to avoid indexing/arithmetic lints
     let (r0, rest) = a.split_at_mut(8);
@@ -90,6 +99,7 @@ pub fn idct8x8(a: &mut [f32; 64]) {
     }
 }
 
+/// Apply the forward eight-by-eight DCT in place.
 pub fn dct8x8(a: &mut [f32; 64]) {
     let (r0, rest) = a.split_at_mut(8);
     let (r1, rest) = rest.split_at_mut(8);

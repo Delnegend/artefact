@@ -1,8 +1,14 @@
+/// JPEG component data for the scalar solver.
 mod coef;
+/// Scalar DCT data-fidelity gradient.
 mod dct_gradient;
+/// Projection onto JPEG quantization intervals.
 mod projection;
+/// Scalar projected solver step.
 mod step;
+/// Second-order regularization gradient.
 mod tgv;
+/// First-order regularization gradient.
 mod tv;
 
 #[cfg(test)]

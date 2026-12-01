@@ -3,27 +3,37 @@ use std::{
     simd::{Simd, cmp::SimdPartialEq},
 };
 
+/// Operations for writing SIMD lanes into slices.
 pub trait WriteTo {
+    /// Write every lane to a matching-length slice.
     fn write_to(&self, target: &mut [f32]);
+    /// Write the inclusive lane range to a matching-length slice.
     fn write_partial_to(&self, target: &mut [f32], range: RangeInclusive<usize>);
 }
 
+/// Construct SIMD values from a slice placed at a lane range.
 pub trait FromSlice {
+    /// Load the slice into the inclusive lane range, leaving other lanes zero.
     fn from_range_slice(slc: &[f32], range: RangeInclusive<usize>) -> Self;
 }
 
+/// Element-wise division with zero for zero divisors.
 pub trait SafeDiv {
     /// Perform element-wise division, but if the divisor is 0, the result is 0
     #[must_use]
     fn safe_div(&self, divisor: Self) -> Self;
 }
 
+/// Add slice values to SIMD lanes.
 pub trait AddSlice {
     #[must_use]
+    /// Add a full-width slice lane by lane.
     fn add_slice(&self, slice: &[f32]) -> Self;
     #[must_use]
+    /// Add a short slice, treating missing lanes as zero.
     fn add_short_slice(&self, slice: &[f32]) -> Self;
     #[must_use]
+    /// Add a slice into the inclusive lane range.
     fn add_range_slice(&self, slice: &[f32], range: RangeInclusive<usize>) -> Self;
 }
 

@@ -11,12 +11,14 @@ use std::path::PathBuf;
 
 use artefact_core::{Artefact, JpegSource};
 
+/// Resolve a committed fixture by name.
 fn fixture(name: &str) -> PathBuf {
     PathBuf::from(env!("CARGO_MANIFEST_DIR"))
         .join("tests/fixtures")
         .join(name)
 }
 
+/// Check JPEG XL encoding preserves eight- and sixteen-bit RGB samples.
 #[test]
 fn jpeg_xl_roundtrips_eight_and_sixteen_bit_rgb() {
     let pixels8 = vec![0, 1, 255, 17, 128, 254, 42, 73, 199, 255, 0, 33];
@@ -77,6 +79,7 @@ fn jpeg_xl_roundtrips_eight_and_sixteen_bit_rgb() {
     assert_eq!(output16, pixels16);
 }
 
+/// Check JPEG XL rejects images with empty dimensions.
 #[test]
 fn jpeg_xl_rejects_empty_dimensions() {
     let image8 = artefact_core::image::RgbImage::new(0, 2);
@@ -100,6 +103,7 @@ fn jpeg_xl_rejects_empty_dimensions() {
     );
 }
 
+/// Process a named JPEG fixture through the public API.
 fn try_process(name: &str) -> Result<artefact_core::image::RgbImage, String> {
     let path = fixture(name);
     Artefact::default()
@@ -108,6 +112,7 @@ fn try_process(name: &str) -> Result<artefact_core::image::RgbImage, String> {
         .map_err(|e| format!("{name}: {e}"))
 }
 
+/// Compute the largest absolute difference between corresponding RGB channels.
 fn channel_dist(a: (u8, u8, u8), b: (u8, u8, u8)) -> u32 {
     i32::from(a.0)
         .abs_diff(i32::from(b.0))
@@ -115,6 +120,7 @@ fn channel_dist(a: (u8, u8, u8), b: (u8, u8, u8)) -> u32 {
         .max(i32::from(a.2).abs_diff(i32::from(b.2)))
 }
 
+/// Verify reconstructed saturated color blocks.
 #[test]
 fn reconstructs_color_blocks() {
     // (fixture, tolerance) - higher tolerance for the more subsampled chroma
@@ -150,6 +156,7 @@ fn reconstructs_color_blocks() {
     }
 }
 
+/// Verify grayscale JPEGs produce equal RGB channels.
 #[test]
 fn grayscale_stays_gray() {
     let img = try_process("gray.jpg").unwrap_or_else(|e| panic!("{e}"));
@@ -162,6 +169,7 @@ fn grayscale_stays_gray() {
     }
 }
 
+/// Verify sixteen-bit output retains fractional solver precision.
 #[test]
 fn sixteen_bit_output_preserves_fractional_precision() {
     for name in ["baseline_444.jpg", "gray.jpg"] {
@@ -178,6 +186,7 @@ fn sixteen_bit_output_preserves_fractional_precision() {
     }
 }
 
+/// Verify corrupt JPEG input returns an error instead of panicking.
 #[test]
 fn corrupt_input_is_an_error_not_a_panic() {
     // Truncated baseline: must return an error rather than panic/garbage.
@@ -199,6 +208,7 @@ fn corrupt_input_is_an_error_not_a_panic() {
 /// Skipped when `djpeg` is not installed (e.g. CI). Only compiled for the
 /// production `simd` pipeline: the scalar reference's `From` scrambles
 /// its init (see `pipeline/tests.rs`), so it cannot be compared directly.
+/// Compare decoded fixture output with libjpeg when its tools are available.
 #[cfg(feature = "simd")]
 #[test]
 fn matches_libjpeg_reference_when_available() {
@@ -262,6 +272,7 @@ fn matches_libjpeg_reference_when_available() {
 }
 
 /// Minimal P5/P6 reader (djpeg output), avoiding an extra `image` format.
+/// Parse a binary PNM image into dimensions and RGB pixels.
 #[cfg(feature = "simd")]
 fn read_pnm(data: &[u8]) -> (usize, usize, Vec<[u8; 3]>) {
     let mut pos = 0usize;

@@ -1,9 +1,9 @@
-#![cfg(feature = "gpu")]
 //! GPU smoke test: initialise wgpu and run a trivial compute kernel.
 //!
 //! Skips (passes) when no adapter or required fixture is available, unless
 //! `ARTEFACT_REQUIRE_GPU=1`, which turns those conditions into failures. On CI
 //! this runs under lavapipe (`mesa-vulkan-drivers`).
+#![cfg(feature = "gpu")]
 
 use std::path::PathBuf;
 
@@ -12,6 +12,7 @@ use artefact_core::pipeline::gpu::{GpuContext, bytemuck, wgpu};
 use artefact_core::{Artefact, JpegSource, ValueCollection};
 use wgpu::util::DeviceExt;
 
+/// Determine whether missing GPU support should fail the test.
 fn gpu_is_required() -> bool {
     std::env::var("ARTEFACT_REQUIRE_GPU").is_ok_and(|value| {
         let value = value.to_ascii_lowercase();
@@ -19,6 +20,7 @@ fn gpu_is_required() -> bool {
     })
 }
 
+/// Acquire a GPU context or skip when no adapter is available.
 #[cfg(feature = "simd")]
 fn gpu_context_or_skip(test: &str) -> Option<GpuContext> {
     match pollster::block_on(GpuContext::new()) {
@@ -37,6 +39,7 @@ fn gpu_context_or_skip(test: &str) -> Option<GpuContext> {
     }
 }
 
+/// Locate a fixture or skip when it is unavailable.
 #[cfg(feature = "simd")]
 fn fixture_or_skip(test: &str, relative: &str) -> Option<std::path::PathBuf> {
     let path = PathBuf::from(env!("CARGO_MANIFEST_DIR")).join(relative);
@@ -52,6 +55,7 @@ fn fixture_or_skip(test: &str, relative: &str) -> Option<std::path::PathBuf> {
     }
 }
 
+/// Exercise basic GPU compute and buffer readback.
 #[test]
 fn gpu_smoke() {
     pollster::block_on(async {
@@ -152,6 +156,7 @@ fn main(@builtin(global_invocation_id) gid: vec3<u32>) {
 /// image close to the CPU pipeline on a committed fixture. Requires the `simd`
 /// feature so the CPU reference is the production pipeline (the scalar one has
 /// a known init discrepancy).
+/// Compare GPU and CPU processing on a baseline fixture.
 #[cfg(feature = "simd")]
 #[test]
 fn gpu_process_matches_cpu() {
@@ -201,6 +206,7 @@ fn gpu_process_matches_cpu() {
 
 /// Exercise a committed 17x9 4:2:0 JPEG whose luma grid is odd.
 /// This covers the subsampled resampling/index edge without adding fixtures.
+/// Compare GPU and CPU processing for an odd image width.
 #[cfg(feature = "simd")]
 #[test]
 fn gpu_matches_cpu_on_odd_width() {
@@ -252,6 +258,7 @@ fn gpu_matches_cpu_on_odd_width() {
 }
 
 /// Max and mean absolute per-sample difference between two equally sized buffers.
+/// Compute maximum and mean sample differences.
 #[cfg(feature = "simd")]
 fn diff_stats(a: &[u16], b: &[u16]) -> (u32, f64) {
     assert_eq!(a.len(), b.len(), "buffer length mismatch");
@@ -268,12 +275,14 @@ fn diff_stats(a: &[u16], b: &[u16]) -> (u32, f64) {
     (max, mean)
 }
 
+/// Widen eight-bit samples for comparison.
 #[cfg(feature = "simd")]
 fn widen(raw: &[u8]) -> Vec<u16> {
     raw.iter().map(|&v| u16::from(v)).collect()
 }
 
 /// Unwraps a GPU result, or skips (returns `None`) unless `ARTEFACT_REQUIRE_GPU=1`.
+/// Unwrap a GPU result or skip when GPU execution is optional.
 #[cfg(feature = "simd")]
 fn gpu_ok_or_skip<T, E: std::fmt::Display>(test: &str, result: Result<T, E>) -> Option<T> {
     match result {
@@ -289,6 +298,7 @@ fn gpu_ok_or_skip<T, E: std::fmt::Display>(test: &str, result: Result<T, E>) -> 
     }
 }
 
+/// Create a JPEG source from a fixture path.
 #[cfg(feature = "simd")]
 fn file_source(path: &std::path::Path) -> JpegSource {
     JpegSource::File(path.display().to_string())
@@ -296,6 +306,7 @@ fn file_source(path: &std::path::Path) -> JpegSource {
 
 /// Every decodable fixture, including grayscale (1 channel) and 4:1:1
 /// (horizontal factor 4), neither of which previously ran on the GPU.
+/// Compare GPU and CPU results across all decodable fixtures.
 #[cfg(feature = "simd")]
 #[test]
 fn gpu_matches_cpu_on_every_decodable_fixture() {
@@ -340,6 +351,7 @@ fn gpu_matches_cpu_on_every_decodable_fixture() {
 
 /// Solves a (possibly subsampled) chroma component alone with nchannel=1 on the
 /// full image grid; distinct per-channel iterations make each channel differ.
+/// Compare separate-component processing on GPU and CPU.
 #[cfg(feature = "simd")]
 #[test]
 fn gpu_matches_cpu_with_separate_components() {
@@ -376,6 +388,7 @@ fn gpu_matches_cpu_with_separate_components() {
 }
 
 /// The 16-bit GPU path must match the 16-bit CPU path and keep fractions.
+/// Compare sixteen-bit GPU and CPU outputs.
 #[cfg(feature = "simd")]
 #[test]
 fn gpu_sixteen_bit_matches_cpu() {
@@ -410,6 +423,7 @@ fn gpu_sixteen_bit_matches_cpu() {
 }
 
 /// Bad input must be an error (never a panic), and the context must stay usable.
+/// Ensure corrupt JPEG inputs return errors rather than panicking.
 #[cfg(feature = "simd")]
 #[test]
 fn gpu_rejects_corrupt_input_without_panicking() {
@@ -459,6 +473,7 @@ fn gpu_rejects_corrupt_input_without_panicking() {
     );
 }
 
+/// Ensure GPU benchmark mode returns the benchmark sentinel.
 #[cfg(feature = "simd")]
 #[test]
 fn gpu_benchmark_mode_returns_benchmark_error() {
@@ -484,6 +499,7 @@ fn gpu_benchmark_mode_returns_benchmark_error() {
 }
 
 /// Solving twice on one context must give bit-identical output.
+/// Ensure a GPU context can be reused deterministically.
 #[cfg(feature = "simd")]
 #[test]
 fn gpu_context_is_reusable_and_deterministic() {

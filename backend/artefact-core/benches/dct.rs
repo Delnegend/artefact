@@ -6,15 +6,24 @@ use std::{
 use criterion::Criterion;
 use rand::RngExt;
 
+/// Real rotation coefficient for frequency 1.
 pub const C8_1R: f32 = 0.490_392_63_f32;
+/// Imaginary rotation coefficient for frequency 1.
 pub const C8_1I: f32 = 0.097_545_16_f32;
+/// Real rotation coefficient for frequency 2.
 pub const C8_2R: f32 = 0.461_939_75_f32;
+/// Imaginary rotation coefficient for frequency 2.
 pub const C8_2I: f32 = 0.191_341_71_f32;
+/// Real rotation coefficient for frequency 3.
 pub const C8_3R: f32 = 0.415_734_8_f32;
+/// Imaginary rotation coefficient for frequency 3.
 pub const C8_3I: f32 = 0.277_785_12_f32;
+/// Real rotation coefficient for frequency 4.
 pub const C8_4R: f32 = 0.353_553_38_f32;
+/// Normalization factor for the frequency-4 rotation.
 pub const W8_4R: f32 = std::f32::consts::FRAC_1_SQRT_2;
 
+/// Apply an inverse eight-by-eight DCT using SIMD.
 pub fn idct8x8_simd(a: &mut [f32; 64]) {
     {
         let (rows, _) = a.as_chunks::<8>();
@@ -93,6 +102,7 @@ pub fn idct8x8_simd(a: &mut [f32; 64]) {
     }
 }
 
+/// Apply the scalar inverse eight-by-eight DCT.
 pub fn idct8x8(a: &mut [f32; 64]) {
     let (r0, rest) = a.split_at_mut(8);
     let (r1, rest) = rest.split_at_mut(8);
@@ -171,6 +181,7 @@ pub fn idct8x8(a: &mut [f32; 64]) {
     }
 }
 
+/// Register inverse DCT implementation benchmarks.
 pub fn dct_benches(c: &mut Criterion) {
     let mut group = c.benchmark_group("dct");
     let mut rng = rand::rng();

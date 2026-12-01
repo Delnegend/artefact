@@ -73,10 +73,15 @@ pub struct BitStream {
 
     /// Progressive decoding
     pub successive_high: u8,
+    /// Low bit position for the current progressive scan.
     pub successive_low: u8,
+    /// First zig-zag coefficient included in the current scan.
     spec_start: u8,
+    /// Last zig-zag coefficient included in the current scan.
     spec_end: u8,
+    /// Remaining blocks covered by the progressive end-of-band run.
     pub eob_run: i32,
+    /// Number of bytes read past the underlying stream's end.
     pub overread_by: usize,
     /// True if we have seen end of image marker.
     /// Don't read anything after that.
@@ -430,6 +435,7 @@ impl BitStream {
         *block = truncate_i16(*dc_prediction).wrapping_mul(1_i16 << self.successive_low);
         Ok(())
     }
+    /// Apply the next successive-approximation bit to a progressive DC coefficient.
     #[inline]
     pub(crate) fn decode_prog_dc_refine<T>(
         &mut self,
@@ -458,6 +464,7 @@ impl BitStream {
         self.drop_bits(1);
         k
     }
+    /// Decode the first progressive AC scan for one block and record any end-of-band run.
     pub(crate) fn decode_mcu_ac_first<T>(
         &mut self,
         reader: &mut ZReader<T>,
@@ -517,6 +524,7 @@ impl BitStream {
         }
         Ok(true)
     }
+    /// Refine progressive AC coefficients and consume any end-of-band run for this block.
     #[allow(clippy::too_many_lines, clippy::op_ref)]
     pub(crate) fn decode_mcu_ac_refine<T>(
         &mut self,
@@ -644,6 +652,7 @@ impl BitStream {
         Ok(true)
     }
 
+    /// Set successive approximation and spectral bounds for the next progressive scan.
     pub const fn update_progressive_params(
         &mut self,
         ah: u8,
@@ -709,6 +718,7 @@ const fn huff_extend(x: i32, s: u8) -> i32 {
     )
 }
 
+/// Return whether any byte of the word is zero.
 const fn has_zero(v: u32) -> bool {
     // Retrieved from Stanford bithacks
     // @ https://graphics.stanford.edu/~seander/bithacks.html#ZeroInWord
@@ -716,6 +726,7 @@ const fn has_zero(v: u32) -> bool {
     !(((v & 0x7F7F_7F7F).saturating_add(0x7F7F_7F7F) | v) | 0x7F7F_7F7F) != 0
 }
 
+/// Return whether any byte of the word equals `val`.
 const fn has_byte(b: u32, val: u8) -> bool {
     // Retrieved from Stanford bithacks
     // @ https://graphics.stanford.edu/~seander/bithacks.html#ZeroInWord

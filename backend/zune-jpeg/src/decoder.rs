@@ -65,8 +65,11 @@ pub type IDCTPtr = fn(&mut [i32; 64], &mut [i16], usize);
 
 /// An encapsulation of an ICC chunk
 pub(crate) struct ICCChunk {
+    /// One-based sequence number of this profile segment.
     pub(crate) seq_no: u8,
+    /// Total number of segments in the profile.
     pub(crate) num_markers: u8,
+    /// Profile bytes carried by this segment.
     pub(crate) data: Vec<u8>,
 }
 
@@ -87,7 +90,7 @@ pub struct JpegDecoder<T: ZByteReaderTrait> {
     pub components: Vec<Components>,
     /// maximum horizontal component of all channels in the image
     pub max_horizontal_samp: SampleFactor,
-    // maximum vertical component of all channels in the image
+    /// Maximum vertical sampling factor among the image components.
     pub max_vertical_samp: SampleFactor,
     /// MCU's width (interleaved scans)
     pub(crate) mcu_width_wtf: usize,
@@ -99,6 +102,7 @@ pub struct JpegDecoder<T: ZByteReaderTrait> {
     pub(crate) min_mcu_h: usize,
     /// Is the image interleaved?
     pub(crate) is_interleaved: bool,
+    /// Sampling ratio used to select component upsampling routines.
     pub(crate) sub_sample_ratio: SampleRatios,
     /// Image input colorspace, should be YCbCr for a sane image, might be
     /// grayscale too
@@ -117,22 +121,28 @@ pub struct JpegDecoder<T: ZByteReaderTrait> {
     pub(crate) succ_low: u8,
     /// Number of components.
     pub(crate) num_scans: u8,
+    /// Component indices in the order used by the current scan.
     pub(crate) z_order: [usize; MAX_COMPONENTS],
     /// restart markers
     pub(crate) restart_interval: usize,
+    /// Number of MCUs remaining before the next restart marker.
     pub(crate) todo: usize,
-    // decoder options
+    /// Configuration applied while parsing and decoding the image.
     pub(crate) options: DecoderOptions,
-    // byte-stream
+    /// Reader for the encoded JPEG stream.
     pub(crate) stream: ZReader<T>,
-    // Indicate whether headers have been decoded
+    /// Whether the image headers have been decoded.
     pub(crate) headers_decoded: bool,
+    /// Whether a start-of-frame marker has been encountered.
     pub(crate) seen_sof: bool,
-    // exif data, lifted from app2
+    /// Raw Exif data beginning at its TIFF header, if present.
     pub(crate) exif_data: Option<Vec<u8>>,
 
+    /// ICC profile segments collected from application markers.
     pub(crate) icc_data: Vec<ICCChunk>,
+    /// Whether the stream was identified as Motion JPEG.
     pub(crate) is_mjpeg: bool,
+    /// Coefficient used when calculating component dimensions.
     pub(crate) coeff: usize, // Solves some weird bug :)
 }
 
@@ -140,6 +150,7 @@ impl<T> JpegDecoder<T>
 where
     T: ZByteReaderTrait,
 {
+    /// Initialize decoder state for a stream and its options.
     #[allow(clippy::redundant_field_names)]
     fn default(options: DecoderOptions, buffer: T) -> Self {
         Self {
@@ -443,6 +454,7 @@ where
             bytes_before_marker = bytes_before_marker.saturating_add(1);
         }
     }
+    /// Parse a recognized marker and update the decoder's state.
     #[allow(clippy::too_many_lines)]
     pub(crate) fn parse_marker_inner(&mut self, m: Marker) -> Result<(), DecodeErrors> {
         match m {

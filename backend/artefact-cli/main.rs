@@ -1,3 +1,5 @@
+//! Command-line interface for removing JPEG compression artefacts.
+
 use std::path::PathBuf;
 use std::process::ExitCode;
 
@@ -15,6 +17,7 @@ const VERSION: &str = match option_env!("ARTEFACT_BUILD_VERSION") {
     None => env!("CARGO_PKG_VERSION"),
 };
 
+/// Command-line input, output, and optimisation options.
 #[derive(Parser, Debug)]
 #[command(version = VERSION, about)]
 struct Args {
@@ -56,10 +59,12 @@ struct Args {
     #[arg(short, long, default_value = "50")]
     iterations: String,
 
+    /// Additional execution and benchmarking options.
     #[command(flatten)]
     flags: RunFlags,
 }
 
+/// Flags controlling how the optimisation is run.
 #[derive(clap::Args, Debug)]
 struct RunFlags {
     /// Separately optimize components instead of all together
@@ -75,6 +80,7 @@ struct RunFlags {
     gpu: bool,
 }
 
+/// Image formats accepted for encoded output.
 const POSSIBLE_FORMATS: [&str; 5] = ["png", "webp", "tiff", "bmp", "jxl"];
 
 /// Parse `1` or `3` comma-separated values into a [`ValueCollection`].
@@ -159,6 +165,7 @@ fn resolve_output(args: &Args) -> Result<(Option<PathBuf>, String), String> {
     Ok((path, format))
 }
 
+/// Parse arguments, initialise logging, and report the command's exit status.
 fn main() -> ExitCode {
     init_tracing();
     match run(&Args::parse()) {
@@ -183,6 +190,7 @@ fn init_tracing() {
         .init();
 }
 
+/// Run artefact removal and save the resulting image unless benchmarking.
 fn run(args: &Args) -> Result<(), String> {
     let (output, format) = resolve_output(args)?;
     if args.sixteen_bit && format != "png" && format != "jxl" {
@@ -238,6 +246,7 @@ fn run(args: &Args) -> Result<(), String> {
     }
 }
 
+/// Encode an image to the selected file or standard output.
 fn save_image(
     path: Option<&std::path::Path>,
     image: &artefact_core::image::DynamicImage,

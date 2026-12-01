@@ -26,6 +26,7 @@ pub fn tv_gradient(
     tv
 }
 
+/// Accumulate the first-order variation and its gradient for one pixel.
 pub fn tv_gradient_px(
     max_rounded_px_w: u32,
     max_rounded_px_h: u32,

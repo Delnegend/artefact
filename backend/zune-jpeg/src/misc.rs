@@ -64,7 +64,10 @@ pub const UN_ZIGZAG: [usize; 64 + 16] = [
 #[repr(align(16))]
 #[derive(Clone)]
 
-pub struct Aligned16<T: ?Sized>(pub T);
+pub struct Aligned16<T: ?Sized>(
+    /// The aligned value.
+    pub T,
+);
 
 impl<T> Default for Aligned16<T>
 where
@@ -78,7 +81,10 @@ where
 /// Align data to a 32 byte boundary
 #[repr(align(32))]
 #[derive(Clone)]
-pub struct Aligned32<T: ?Sized>(pub T);
+pub struct Aligned32<T: ?Sized>(
+    /// The aligned value.
+    pub T,
+);
 
 impl<T> Default for Aligned32<T>
 where
@@ -370,6 +376,7 @@ pub const fn calculate_padded_width(actual_width: usize, sub_sample: SampleRatio
 //  MJPEG frames and decode them with a regular JPEG decoder, but you have to prepend the DHT
 //  segment to them, or else the decoder won't have any idea how to decompress the data.
 //  The exact table necessary is given in the OpenDML spec.""
+/// Supply the standard Huffman tables omitted by some MJPEG frames.
 pub fn fill_default_mjpeg_tables(
     is_progressive: bool,
     dc_huffman_tables: &mut [Option<HuffmanTable>],

@@ -30,6 +30,7 @@ pub fn tv_gradient_simd64(
     }
 }
 
+/// Load a possibly partial raster tile into a 64-lane vector.
 fn load_block(src: &[f32], start: usize, stride: usize, rows: usize, cols: usize) -> f32x64 {
     let mut tmp = f32x64::splat(0.0);
     for r in 0..rows {
@@ -46,6 +47,7 @@ fn load_block(src: &[f32], start: usize, stride: usize, rows: usize, cols: usize
     tmp
 }
 
+/// Store the valid region of a 64-lane vector back into a raster.
 fn store_block(
     dst: &mut [f32],
     start: usize,
@@ -67,6 +69,7 @@ fn store_block(
     }
 }
 
+/// Accumulate TV gradient contributions for one eight-by-eight tile.
 fn tv_gradient_px(
     max_rounded_px_w: u32,
     max_rounded_px_h: u32,

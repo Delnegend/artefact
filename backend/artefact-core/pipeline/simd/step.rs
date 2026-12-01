@@ -19,16 +19,25 @@ use crate::utils::{auxiliary::Aux, macros::mul_add};
 /// adaptive 64/32/16/8 for the production pipeline). Scalar keeps its own
 /// `solver_step` as reference.
 pub struct StepCtx<'a, C> {
+    /// Width of the full-resolution padded image.
     pub max_w: u32,
+    /// Height of the full-resolution padded image.
     pub max_h: u32,
+    /// Number of padded full-resolution pixels.
     pub max_count: usize,
+    /// Number of active image channels.
     pub nchannel: usize,
+    /// JPEG component coefficients for each channel.
     pub coefs: &'a [C],
+    /// Length of the normalized descent step.
     pub step_size: f32,
+    /// Second-order regularization weight.
     pub weight: f32,
+    /// Per-channel DCT fidelity weights.
     pub pweight: &'a [f32; 3],
 }
 
+/// Apply the supplied gradients and projection in one SIMD solver step.
 pub fn solver_step<C, ProbFn, TvFn, Tv2Fn, ProjFn>(
     ctx: &StepCtx<'_, C>,
     auxs: &mut [Aux],

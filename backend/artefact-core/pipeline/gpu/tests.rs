@@ -15,9 +15,12 @@ use crate::{
 };
 use zune_jpeg::sample_factor::SampleFactor;
 
+/// Regularisation weight shared by the GPU comparison tests.
 const WEIGHT: f32 = 0.3;
+/// Per-channel fidelity weights shared by the GPU comparison tests.
 const PWEIGHT: [f32; 3] = [0.001; 3];
 
+/// Whether missing GPU support should fail rather than skip tests.
 fn gpu_is_required() -> bool {
     std::env::var("ARTEFACT_REQUIRE_GPU").is_ok_and(|value| {
         let value = value.to_ascii_lowercase();
@@ -25,6 +28,7 @@ fn gpu_is_required() -> bool {
     })
 }
 
+/// Resolve a JPEG fixture by its filename suffix.
 fn fixture_path(suffix: &str) -> String {
     format!(
         "{}/tests/fixtures/baseline_{suffix}.jpg",
@@ -32,6 +36,7 @@ fn fixture_path(suffix: &str) -> String {
     )
 }
 
+/// Decode a fixture and return its coefficients and image geometry when present.
 fn decode(suffix: &str) -> Option<(Jpeg, usize, u32, u32, usize)> {
     let path = fixture_path(suffix);
     if !std::path::Path::new(&path).exists() {
@@ -48,6 +53,7 @@ fn decode(suffix: &str) -> Option<(Jpeg, usize, u32, u32, usize)> {
     Some((jpeg, nchannel, w, h, count))
 }
 
+/// Find the largest absolute difference across corresponding channels.
 fn max_diff(a: &[AlignedF32], b: &[AlignedF32]) -> f32 {
     let mut m = 0.0_f32;
     for (ca, cb) in a.iter().zip(b) {
@@ -58,6 +64,7 @@ fn max_diff(a: &[AlignedF32], b: &[AlignedF32]) -> f32 {
     m
 }
 
+/// Return a GPU context or skip unless GPU support is required.
 fn context_or_skip(test: &str, ctx: Result<GpuContext, GpuError>) -> Option<GpuContext> {
     match ctx {
         Ok(ctx) => {
@@ -127,6 +134,7 @@ fn adapter_can_run_uhd(adapter: &wgpu::Limits) -> bool {
         && adapter.max_buffer_size >= channel_bytes
 }
 
+/// Compare the GPU and SIMD solvers on synthetic UHD input.
 #[test]
 fn gpu_matches_simd_at_4k() {
     const TEST: &str = "gpu_matches_simd_at_4k";
@@ -336,6 +344,7 @@ fn gpu_rejects_image_larger_than_device_limits() {
     }
 }
 
+/// Compare GPU and SIMD output across the available JPEG fixtures.
 #[test]
 fn gpu_matches_simd() {
     let mut inputs = Vec::new();
@@ -432,6 +441,7 @@ fn assert_matches_cpu_with_cap(
     assert!(diff < 5.0, "{test}: cap {cap}: max diff {diff}");
 }
 
+/// Build synthetic luma and 4:2:0 chroma components.
 fn yuv420(w: u32, h: u32) -> Vec<Coefficient> {
     let chroma = synthetic_component(w.div_ceil(2), h.div_ceil(2), SampleFactor::Two);
     vec![

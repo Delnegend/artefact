@@ -54,6 +54,7 @@ pub enum Marker {
 }
 
 impl Marker {
+    /// Decode the byte following the marker prefix, or return `None` if unrecognized.
     #[must_use]
     pub const fn from_u8(n: u8) -> Option<Self> {
         use self::Marker::{APP, COM, DAC, DHT, DNL, DQT, DRI, EOI, RST, SOF, SOI, SOS};

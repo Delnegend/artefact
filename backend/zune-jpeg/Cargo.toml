@@ -20,6 +20,7 @@ description = "A fast, correct and safe jpeg decoder"
 [lints.clippy]
 pedantic = { level = "deny", priority = -1 }
 nursery = { level = "deny", priority = -1 }
+missing_docs_in_private_items = "deny"
 unwrap_used = "deny"
 expect_used = "deny"
 indexing_slicing = "deny"
@@ -35,6 +36,7 @@ exit = "deny"
 as_conversions = "deny"
 
 [lints.rust]
+missing_docs = "deny"
 # Disable feature checker for fuzzing since it's used and cargo doesn't
 # seem to recognise fuzzing
 unexpected_cfgs = { level = "warn", check-cfg = ['cfg(fuzzing)'] }

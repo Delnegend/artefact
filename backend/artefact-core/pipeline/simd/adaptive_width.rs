@@ -2,9 +2,13 @@
 /// Variation (TV) kernels.
 #[derive(Debug, Clone, Copy)]
 pub enum AdaptiveWidth {
+    /// Eight lanes beginning at the stored horizontal coordinate.
     X8(u32),
+    /// Sixteen lanes beginning at the stored horizontal coordinate.
     X16(u32),
+    /// Thirty-two lanes beginning at the stored horizontal coordinate.
     X32(u32),
+    /// Sixty-four lanes beginning at the stored horizontal coordinate.
     X64(u32),
 }
 

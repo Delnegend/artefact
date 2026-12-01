@@ -7,6 +7,7 @@
 pub use bytemuck;
 pub use wgpu;
 
+/// Checked buffer and dispatch layout for GPU solves.
 mod layout;
 pub mod solver;
 
@@ -45,8 +46,11 @@ impl std::error::Error for GpuError {}
 
 /// An initialised GPU device + queue, reused across solves.
 pub struct GpuContext {
+    /// Device used to allocate resources and execute compute work.
     device: wgpu::Device,
+    /// Queue used to upload data and submit commands.
     queue: wgpu::Queue,
+    /// Description of the selected adapter.
     info: wgpu::AdapterInfo,
     /// What the adapter supports, which can exceed what `device` was granted.
     #[cfg(test)]
@@ -123,16 +127,19 @@ impl GpuContext {
         })
     }
 
+    /// Returns the device used by this context.
     #[must_use]
     pub const fn device(&self) -> &wgpu::Device {
         &self.device
     }
 
+    /// Returns the queue associated with the device.
     #[must_use]
     pub const fn queue(&self) -> &wgpu::Queue {
         &self.queue
     }
 
+    /// Returns information about the selected adapter.
     #[must_use]
     pub const fn adapter_info(&self) -> &wgpu::AdapterInfo {
         &self.info

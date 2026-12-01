@@ -28,25 +28,45 @@ const PLACEHOLDER_BYTES: u64 = 4;
 #[repr(C)]
 #[derive(Clone, Copy, bytemuck::Pod, bytemuck::Zeroable)]
 struct Params {
+    /// Number of pixels in the full-resolution grid.
     count: u32,
+    /// Width of the full-resolution grid.
     max_w: u32,
+    /// Height of the full-resolution grid.
     max_h: u32,
+    /// Number of active channels.
     nchannel: u32,
+    /// Channel state field holding the current iterate.
     fdata_field: u32,
+    /// Channel state field used for FISTA momentum.
     fista_field: u32,
+    /// Auxiliary offset of the TV/TGV norm.
     a_norm: u32,
+    /// Auxiliary offset of downsampled component data.
     a_mean: u32,
+    /// Auxiliary offset of the coefficient data.
     a_coefs: u32,
+    /// Auxiliary offset of quantisation tables.
     a_quant: u32,
+    /// Auxiliary offset of reduction partial sums.
     a_partials: u32,
+    /// Auxiliary offset of per-channel L2 norms.
     a_l2: u32,
+    /// First-stage reduction workgroups per channel.
     reduce_groups: u32,
+    /// Total-variation regularisation weight.
     tv_alpha: f32,
+    /// Total-generalised-variation regularisation weight.
     tgv_alpha: f32,
+    /// Gradient descent step size.
     step_size: f32,
+    /// FISTA momentum factor for the current iteration.
     factor: f32,
+    /// DCT fidelity weight for the first channel.
     dct_alpha0: f32,
+    /// DCT fidelity weight for the second channel.
     dct_alpha1: f32,
+    /// DCT fidelity weight for the third channel.
     dct_alpha2: f32,
 }
 
@@ -83,21 +103,35 @@ impl Params {
     }
 }
 
+/// Compute pipelines for the solver's ordered kernel stages.
 struct Pipelines {
+    /// FISTA momentum update.
     fista: wgpu::ComputePipeline,
+    /// Prepare total-variation norms.
     tv_prepare: wgpu::ComputePipeline,
+    /// Apply the total-variation gradient.
     tv_apply: wgpu::ComputePipeline,
+    /// Compute the DCT fidelity gradient.
     dct_gradient: wgpu::ComputePipeline,
+    /// Prepare total-generalised-variation norms.
     tgv_prepare: wgpu::ComputePipeline,
+    /// Apply the total-generalised-variation gradient.
     tgv_apply: wgpu::ComputePipeline,
+    /// Compute partial L2 sums.
     reduce1: wgpu::ComputePipeline,
+    /// Reduce partial sums into channel norms.
     reduce2: wgpu::ComputePipeline,
+    /// Apply the gradient descent step.
     descent: wgpu::ComputePipeline,
+    /// Downsample the full-resolution state.
     resample_down: wgpu::ComputePipeline,
+    /// Project component blocks in the DCT domain.
     block_transform: wgpu::ComputePipeline,
+    /// Upsample projected component data.
     resample_up: wgpu::ComputePipeline,
 }
 
+/// Convert an unsigned integer to float without a lossy integer cast.
 fn u32_to_f32(n: u32) -> f32 {
     let hi = f32::from(u16::try_from(n >> 16).unwrap_or(u16::MAX));
     let lo = f32::from(u16::try_from(n & 0xFFFF).unwrap_or(0));
@@ -205,14 +239,20 @@ fn run(
     Ok((resources, cur))
 }
 
+/// GPU resources retained for the duration of a solve.
 struct Resources {
+    /// Per-channel state buffers, including placeholders for unused channels.
     channels: [wgpu::Buffer; MAX_CHANNELS],
+    /// Uniform parameters updated between compute submissions.
     params: wgpu::Buffer,
+    /// Bindings shared by all solver pipelines.
     bind_group: wgpu::BindGroup,
+    /// Compiled solver compute stages.
     pipelines: Pipelines,
 }
 
 impl Resources {
+    /// Allocate and initialise the buffers, bindings and compute pipelines.
     fn new(
         device: &wgpu::Device,
         queue: &wgpu::Queue,
@@ -331,6 +371,7 @@ impl Resources {
         });
     }
 
+    /// Record and submit a compute pass using the shared bind group.
     fn submit(
         &self,
         device: &wgpu::Device,
@@ -453,6 +494,7 @@ fn channel_init(
     Ok((cos, pixels))
 }
 
+/// Define the storage and uniform bindings expected by the solver shader.
 fn build_bind_group_layout(device: &wgpu::Device) -> wgpu::BindGroupLayout {
     let buffer = |binding, ty| BindGroupLayoutEntry {
         binding,
@@ -478,6 +520,7 @@ fn build_bind_group_layout(device: &wgpu::Device) -> wgpu::BindGroupLayout {
     })
 }
 
+/// Compile each solver entry point against the shared pipeline layout.
 fn build_pipelines(device: &wgpu::Device, pipeline_layout: &wgpu::PipelineLayout) -> Pipelines {
     let shader = device.create_shader_module(wgpu::ShaderModuleDescriptor {
         label: Some("artefact-solver"),
@@ -593,6 +636,7 @@ fn await_map(
     })
 }
 
+/// Await the browser's asynchronous buffer-map callback without blocking.
 #[cfg(target_arch = "wasm32")]
 async fn await_map(
     _device: &wgpu::Device,

@@ -13,11 +13,14 @@ use super::{tv_par, tv_simd64};
 
 /// 1600x1200 - same as assets/sample.png; 3 channels (YCbCr) like a joint solve.
 const W: u32 = 1600;
+/// Height of the benchmark raster.
 const H: u32 = 1200;
 /// A width whose tail needs 32/16/8-wide runs, exercising every generic width.
 const WM: u32 = 1592;
+/// Number of jointly processed components.
 const NCH: usize = 3;
 
+/// Initialize deterministic working buffers for each component.
 fn make_auxs(w: u32, h: u32) -> Vec<Aux> {
     let count = usize::try_from(w.saturating_mul(h)).unwrap_or(0);
     (0..NCH)
@@ -42,6 +45,7 @@ fn make_auxs(w: u32, h: u32) -> Vec<Aux> {
 
 /// Mixed 64/32/16/8 tiling of a row (like `adaptive_runs`, but guaranteed
 /// to include every width even for MCU-aligned fixture widths).
+/// Build mixed-width runs for the given raster width.
 fn mixed_widths(w: u32) -> Vec<AdaptiveWidth> {
     let mut out = Vec::new();
     let mut x: u32 = 0;
@@ -66,6 +70,7 @@ fn mixed_widths(w: u32) -> Vec<AdaptiveWidth> {
 
 /// tv only writes `obj_gradient` + `pixel_diff`; reset those between iterations so
 /// each run measures the same amount of work (fdata stays constant).
+/// Clear mutable gradient buffers between benchmark iterations.
 fn reset(auxs: &mut [Aux]) {
     for a in auxs.iter_mut() {
         a.obj_gradient.fill(0.0);
@@ -74,6 +79,7 @@ fn reset(auxs: &mut [Aux]) {
     }
 }
 
+/// Register TV and TGV kernel benchmarks.
 pub fn tv_benches(c: &mut Criterion) {
     let mut auxs = make_auxs(W, H);
     let mut auxs_mixed = make_auxs(WM, H);

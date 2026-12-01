@@ -5,6 +5,10 @@ use zune_jpeg::{
 };
 
 impl Jpeg {
+    /// Decode a JPEG source into component coefficients and dimensions.
+    ///
+    /// # Errors
+    /// Returns a message if reading or decoding the JPEG fails.
     pub fn from(jpeg_source: JpegSource) -> Result<Self, String> {
         let buffer = match jpeg_source {
             JpegSource::File(path) => std::fs::read(&path)

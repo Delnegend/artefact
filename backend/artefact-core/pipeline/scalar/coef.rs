@@ -4,20 +4,32 @@ use crate::{
 };
 use zune_jpeg::sample_factor::SampleFactor;
 
+/// JPEG component data prepared for scalar optimization.
 pub struct ScalarCoef {
+    /// Component width rounded to the block grid.
     pub rounded_px_w: u32,
+    /// Component height rounded to the block grid.
     pub rounded_px_h: u32,
+    /// Number of rounded component pixels.
     pub rounded_px_count: u32,
 
+    /// Number of blocks per row.
     pub block_w: u32,
+    /// Number of block rows.
     pub block_h: u32,
+    /// Total number of blocks.
     pub block_count: u32,
 
+    /// Horizontal component subsampling factor.
     pub horizontal_samp_factor: SampleFactor,
+    /// Vertical component subsampling factor.
     pub vertical_samp_factor: SampleFactor,
 
+    /// Quantized DCT coefficients in block order.
     pub dct_coefs: Vec<f32>,
+    /// Quantization step for each coefficient in a block.
     pub quant_table: [f32; 64],
+    /// Initial decoded component pixels in raster order.
     pub image_data: Vec<f32>,
 }
 

@@ -103,6 +103,7 @@ pub fn project_onto_box(
     }
 }
 
+/// Compute subsampled means and preserve the full-resolution residual.
 fn downsample_resample(
     max_rounded_px_w: u32,
     max_rounded_px_h: u32,
@@ -160,6 +161,7 @@ fn downsample_resample(
     }
 }
 
+/// Restore the residual around the projected subsampled means.
 fn upsample_resample(max_rounded_px_w: u32, aux: &mut Aux, coef: &ScalarCoef) {
     let v_samp = coef.vertical_samp_factor.u32();
     let h_samp = coef.horizontal_samp_factor.u32();

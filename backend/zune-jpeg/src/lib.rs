@@ -108,14 +108,25 @@ pub use zune_core;
 
 pub use crate::decoder::{ImageInfo, JpegDecoder};
 pub use crate::marker::Marker;
+/// Entropy-coded bitstream reading.
 mod bitstream;
+/// JPEG frame component metadata and sampling state.
 pub mod components;
+/// JPEG decoder and image information.
 pub mod decoder;
+/// Errors produced while decoding JPEG images.
 pub mod errors;
+/// JPEG header parsing.
 mod headers;
+/// Huffman table construction and decoding.
 mod huffman;
+/// JPEG marker definitions.
 mod marker;
+/// Baseline minimum coded unit decoding.
 mod mcu;
+/// Progressive minimum coded unit decoding.
 mod mcu_prog;
+/// Shared JPEG constants and decoding helpers.
 mod misc;
+/// Component sampling factors.
 pub mod sample_factor;
