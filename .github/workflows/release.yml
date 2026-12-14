@@ -30,51 +30,13 @@ jobs:
   prepare:
     name: Prepare (bump, tag, push)
     needs: gate
-    runs-on: ubuntu-latest
-    timeout-minutes: 30
-    outputs:
-      ref: ${{ steps.resolve.outputs.ref }}
-      version: ${{ steps.resolve.outputs.version }}
-      publish: ${{ steps.resolve.outputs.publish }}
-      skip: ${{ steps.resolve.outputs.skip }}
-    steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
-        with:
-          token: ${{ github.token }}
-          persist-credentials: true
-          fetch-depth: 0
-
-      # `just version bump` runs `cargo check -p artefact-cli`, which compiles
-      # `artefact-core`, and its `lib.rs` is `#![feature(portable_simd)]`,
-      # nightly-only. Without this the runner's default stable toolchain
-      # fails the bump with E0554. Matches the toolchain used in the gates.
-      - name: Setup Rust
-        uses: dtolnay/rust-toolchain@d915a31d3cb64096b97269d1c7dd6373c82e7d31 # master
-        with:
-          toolchain: nightly
-
-      - uses: extractions/setup-just@53165ef7e734c5c07cb06b3c8e7b647c5aa16db3 # v4
-
-      - name: Calculate Next SemVer
-        id: semver
-        uses: ietf-tools/semver-action@46feaa27e7375da0e3d602721e9fb9573598b880 # v1
-        with:
-          token: ${{ github.token }}
-          fallbackTag: v0.0.0
-          noNewCommitBehavior: silent
-          noVersionBumpBehavior: patch
-
-      - name: Bump, tag, and push
-        id: resolve
-        uses: Delnegend/actions/resolve-release@main  # nosemgrep
-        with:
-          ref: ${{ inputs.ref }}
-          dry-run: ${{ inputs.dry-run }}
-          gate-sha: ${{ github.sha }}
-          semver-bump: ${{ steps.semver.outputs.bump }}
-          semver-current: ${{ steps.semver.outputs.current }}
-          semver-next: ${{ steps.semver.outputs.next }}
-          semver-next-strict: ${{ steps.semver.outputs.nextStrict }}
+    uses: Delnegend/actions/.github/workflows/reusable-release-prepare.yml@main  # nosemgrep
+    permissions:
+      contents: write
+    with:
+      ref: ${{ inputs.ref }}
+      dry-run: ${{ inputs.dry-run }}
+      rust: nightly
 
   build:
     name: Build (${{ matrix.platform }})
@@ -121,19 +83,12 @@ jobs:
           target: ${{ matrix.target }}
           source: target/${{ matrix.target }}/release/artefact-cli
 
-  release:
-    name: Tag & Release
+  publish:
+    name: Publish Consolidated Release
     needs: [prepare, build]
     if: needs.prepare.outputs.skip != 'true'
     runs-on: ubuntu-slim
-    permissions:
-      contents: write
     steps:
-      - name: Checkout
-        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
-        with:
-          ref: ${{ needs.prepare.outputs.ref }}
-
       - name: Publish release
         uses: Delnegend/actions/publish-release@main  # nosemgrep
         with:
