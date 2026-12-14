@@ -13,7 +13,7 @@ on:
         type: boolean
         default: false
   schedule:
-    - cron: '0 0 * * 0' # Weekly: Sunday 00:00 UTC
+    - cron: '0 0 1,15 * *' # Semi-monthly: 1st and 15th 00:00 UTC
 
 concurrency:
   group: release-main
