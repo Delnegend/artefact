@@ -27,7 +27,6 @@ jobs:
       components: "rustfmt, clippy"
       targets: wasm32-unknown-unknown
       apt-packages: mesa-vulkan-drivers
-      cache: true
       tools: wasm-pack
       bun: true
       bun-dir: frontend
