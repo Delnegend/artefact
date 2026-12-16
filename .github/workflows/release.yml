@@ -35,7 +35,8 @@ jobs:
       contents: write
     with:
       ref: ${{ inputs.ref }}
-      dry-run: ${{ inputs.dry-run }}
+      # `inputs` is empty on scheduled runs; compare so the boolean input is never null.
+      dry-run: ${{ inputs.dry-run == true }}
       rust: nightly
 
   build:
