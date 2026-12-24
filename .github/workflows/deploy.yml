@@ -9,8 +9,7 @@ on:
             - '.vscode/**'
             - 'assets/**'
             - 'README.md'
-            - 'LICENSE-APACHE'
-            - 'LICENSE-MIT'
+            - 'LICENSE'
     workflow_dispatch:
 
 permissions:
