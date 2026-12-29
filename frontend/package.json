@@ -20,7 +20,7 @@
 		"typecheck": "vue-tsc --build"
 	},
 	"dependencies": {
-		"@lucide/vue": "^1.94.0",
+		"@lucide/vue": "^1.95.0",
 		"clsx": "^2.1.1",
 		"reka-ui": "^2.12.0",
 		"tailwind-merge": "^3.7.3",
@@ -33,7 +33,7 @@
 		"@vitejs/plugin-vue": "^6.1.2",
 		"@vue/tsconfig": "^0.9.1",
 		"oxfmt": "^0.67.0",
-		"oxlint": "^1.98.0",
+		"oxlint": "^1.99.0",
 		"tailwindcss": "^4.3.5",
 		"typescript": "^5.9.3",
 		"vite": "^8.4.5",
